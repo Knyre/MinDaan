@@ -527,7 +527,6 @@ function initMap() {
 
   // Base map styles the user can switch between
   const osm = "&copy; OpenStreetMap contributors";
-  const carto = `${osm} &copy; CARTO`;
   const baseLayers = {
     Standard: L.tileLayer(
       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -543,20 +542,6 @@ function initMap() {
     ),
   };
 
-  // OpenWeather map layers (need a real API key)
-  const overlays = {};
-  if (!state.demoMode) {
-    const owm = (layer) =>
-      L.tileLayer(
-        `https://tile.openweathermap.org/map/${layer}/{z}/{x}/{y}.png?appid=${OPENWEATHER_API_KEY}`,
-        { opacity: 0.6, attribution: "Weather &copy; OpenWeather" },
-      );
-    overlays["Clouds"] = owm("clouds_new");
-    overlays["Rain"] = owm("precipitation_new");
-    overlays["Wind"] = owm("wind_new");
-    overlays["Temperature"] = owm("temp_new");
-  }
-
   // Restore the style the user picked last time
   let saved = null;
   try {
@@ -566,7 +551,7 @@ function initMap() {
   }
   (baseLayers[saved] || baseLayers["Standard"]).addTo(map);
 
-  L.control.layers(baseLayers, overlays, { position: "topright" }).addTo(map);
+  L.control.layers(baseLayers, null, { position: "topright" }).addTo(map);
 
   // Event: the user switched map style
   map.on("baselayerchange", (e) => emit("mapstyle:change", { name: e.name }));
