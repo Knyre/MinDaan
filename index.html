@@ -1,72 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MinDaan: Weather-Guided Travel Map for Mindanao</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MinDaan: Weather-Guided Travel Map for Mindanao</title>
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Leaflet + Leaflet Routing Machine -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css">
+    <!-- Leaflet + Leaflet Routing Machine -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+    />
 
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="app">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="panel" aria-label="MinDaan trip planner">
+        <header class="brand">
+          <h1>MinDaan</h1>
+          <p>Your path to the best of Mindanao, in any weather.</p>
+        </header>
 
-    <aside class="panel" aria-label="MinDaan trip planner">
-      <header class="brand">
-        <h1>MinDaan</h1>
-        <p>Your path to the best of Mindanao, in any weather.</p>
-      </header>
+        <p id="status" class="status" role="status">Loading weather…</p>
 
-      <p id="status" class="status" role="status">Loading weather…</p>
+        <!-- Selected destination: route summary, directions, nearby -->
+        <section id="trip" class="trip" hidden aria-live="polite">
+          <button id="closeTrip" class="link-btn" type="button">
+            Back to destinations
+          </button>
+          <h2 id="tripName"></h2>
+          <p class="trip-weather" id="tripWeather"></p>
 
-      <!-- Selected destination: route summary, directions, nearby -->
-      <section id="trip" class="trip" hidden aria-live="polite">
-        <button id="closeTrip" class="link-btn" type="button">Back to destinations</button>
-        <h2 id="tripName"></h2>
-        <p class="trip-weather" id="tripWeather"></p>
-
-        <div class="eta">
-          <span id="etaMinutes" class="eta-number">0</span>
-          <span class="eta-label">minutes to arrive<br><small id="etaDistance"></small></span>
-        </div>
-
-        <h3>Directions</h3>
-        <ol id="directions" class="directions"></ol>
-
-        <h3>Explore nearby</h3>
-        <ul id="nearbyList" class="cards compact"></ul>
-      </section>
-
-      <!-- Destination list -->
-      <section id="browse" class="browse">
-        <div class="browse-head">
-          <h2>Where to go now</h2>
-          <div class="toggle" role="group" aria-label="Destination filter">
-            <button id="showRecommended" class="active" type="button">Recommended</button>
-            <button id="showAll" type="button">All</button>
+          <div class="eta">
+            <span id="etaMinutes" class="eta-number">0</span>
+            <span class="eta-label"
+              >minutes to arrive<br /><small id="etaDistance"></small
+            ></span>
           </div>
-        </div>
-        <ul id="destinationList" class="cards"></ul>
-      </section>
 
-      <footer class="foot">
-        Weather by OpenWeather. Map by Leaflet and OpenStreetMap. Travel times are estimates and do not include live traffic.
-      </footer>
-    </aside>
+          <h3>Directions</h3>
+          <ol id="directions" class="directions"></ol>
 
-    <main id="map" class="map" aria-label="Map of Mindanao"></main>
-  </div>
+          <h3>Explore nearby</h3>
+          <ul id="nearbyList" class="cards compact"></ul>
+        </section>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
-  <script src="script.js"></script>
-</body>
+        <!-- Destination list -->
+        <section id="browse" class="browse">
+          <div class="browse-head">
+            <h2>Where to go now</h2>
+            <div class="toggle" role="group" aria-label="Destination filter">
+              <button id="showRecommended" class="active" type="button">
+                Recommended
+              </button>
+              <button id="showAll" type="button">All</button>
+            </div>
+          </div>
+          <ul id="destinationList" class="cards"></ul>
+        </section>
+
+        <footer class="foot">
+          Weather by OpenWeather. Map by Leaflet and OpenStreetMap. Travel times
+          are estimates and do not include live traffic.
+        </footer>
+      </aside>
+
+      <main id="map" class="map" aria-label="Map of Mindanao"></main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
 </html>

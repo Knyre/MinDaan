@@ -12,42 +12,139 @@
 */
 
 // ---------- Configuration ----------
-const OPENWEATHER_API_KEY = "YOUR_OPENWEATHER_API_KEY".trim(); // https://openweathermap.org/api
-const DEFAULT_START = { lat: 8.3694, lng: 124.865, name: "Manolo Fortich (default start)" };
+const OPENWEATHER_API_KEY = "c41a3cb8150f3779940e1a321fc98022".trim(); // https://openweathermap.org/api
+const DEFAULT_START = {
+  lat: 8.3694,
+  lng: 124.865,
+  name: "Manolo Fortich (default start)",
+};
 const REFRESH_MINUTES = 10;
 const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachable
 
 // Coordinates are approximate. Verify them before final submission.
 // type: beach | waterfall | nature | adventure | culture
 const DESTINATIONS = [
-  { id: "dahilayan", name: "Dahilayan Adventure Park", place: "Manolo Fortich, Bukidnon", type: "adventure", lat: 8.2208, lng: 124.8636 },
-  { id: "malasag", name: "Gardens of Malasag", place: "Cagayan de Oro", type: "nature", lat: 8.5015, lng: 124.6785 },
-  { id: "macahambus", name: "Macahambus Adventure Park", place: "Cagayan de Oro", type: "adventure", lat: 8.4155, lng: 124.6290 },
-  { id: "monastery", name: "Monastery of the Transfiguration", place: "Malaybalay, Bukidnon", type: "culture", lat: 8.1245, lng: 125.1268 },
-  { id: "mariacristina", name: "Maria Cristina Falls", place: "Iligan City", type: "waterfall", lat: 8.1856, lng: 124.1859 },
-  { id: "tinago", name: "Tinago Falls", place: "Iligan City", type: "waterfall", lat: 8.1757, lng: 124.2120 },
-  { id: "fortpilar", name: "Fort Pilar Shrine", place: "Zamboanga City", type: "culture", lat: 6.9042, lng: 122.0606 },
-  { id: "lakesebu", name: "Lake Sebu", place: "South Cotabato", type: "nature", lat: 6.2150, lng: 124.7000 },
-  { id: "eagle", name: "Philippine Eagle Center", place: "Davao City", type: "nature", lat: 7.1930, lng: 125.4170 },
-  { id: "peoples", name: "People's Park", place: "Davao City", type: "culture", lat: 7.0711, lng: 125.6121 },
-  { id: "dahican", name: "Dahican Beach", place: "Mati, Davao Oriental", type: "beach", lat: 6.8800, lng: 126.3100 },
-  { id: "tinuyan", name: "Tinuy-an Falls", place: "Bislig, Surigao del Sur", type: "waterfall", lat: 8.1620, lng: 126.1990 },
-  { id: "enchanted", name: "Enchanted River", place: "Hinatuan, Surigao del Sur", type: "nature", lat: 8.3700, lng: 126.3300 }
+  {
+    id: "dahilayan",
+    name: "Dahilayan Adventure Park",
+    place: "Manolo Fortich, Bukidnon",
+    type: "adventure",
+    lat: 8.2208,
+    lng: 124.8636,
+  },
+  {
+    id: "malasag",
+    name: "Gardens of Malasag",
+    place: "Cagayan de Oro",
+    type: "nature",
+    lat: 8.5015,
+    lng: 124.6785,
+  },
+  {
+    id: "macahambus",
+    name: "Macahambus Adventure Park",
+    place: "Cagayan de Oro",
+    type: "adventure",
+    lat: 8.4155,
+    lng: 124.629,
+  },
+  {
+    id: "monastery",
+    name: "Monastery of the Transfiguration",
+    place: "Malaybalay, Bukidnon",
+    type: "culture",
+    lat: 8.1245,
+    lng: 125.1268,
+  },
+  {
+    id: "mariacristina",
+    name: "Maria Cristina Falls",
+    place: "Iligan City",
+    type: "waterfall",
+    lat: 8.1856,
+    lng: 124.1859,
+  },
+  {
+    id: "tinago",
+    name: "Tinago Falls",
+    place: "Iligan City",
+    type: "waterfall",
+    lat: 8.1757,
+    lng: 124.212,
+  },
+  {
+    id: "fortpilar",
+    name: "Fort Pilar Shrine",
+    place: "Zamboanga City",
+    type: "culture",
+    lat: 6.9042,
+    lng: 122.0606,
+  },
+  {
+    id: "lakesebu",
+    name: "Lake Sebu",
+    place: "South Cotabato",
+    type: "nature",
+    lat: 6.215,
+    lng: 124.7,
+  },
+  {
+    id: "eagle",
+    name: "Philippine Eagle Center",
+    place: "Davao City",
+    type: "nature",
+    lat: 7.193,
+    lng: 125.417,
+  },
+  {
+    id: "peoples",
+    name: "People's Park",
+    place: "Davao City",
+    type: "culture",
+    lat: 7.0711,
+    lng: 125.6121,
+  },
+  {
+    id: "dahican",
+    name: "Dahican Beach",
+    place: "Mati, Davao Oriental",
+    type: "beach",
+    lat: 6.88,
+    lng: 126.31,
+  },
+  {
+    id: "tinuyan",
+    name: "Tinuy-an Falls",
+    place: "Bislig, Surigao del Sur",
+    type: "waterfall",
+    lat: 8.162,
+    lng: 126.199,
+  },
+  {
+    id: "enchanted",
+    name: "Enchanted River",
+    place: "Hinatuan, Surigao del Sur",
+    type: "nature",
+    lat: 8.37,
+    lng: 126.33,
+  },
 ];
 
 // ---------- Event bus ----------
 const bus = new EventTarget();
-const emit = (name, detail = {}) => bus.dispatchEvent(new CustomEvent(name, { detail }));
-const on = (name, handler) => bus.addEventListener(name, (e) => handler(e.detail));
+const emit = (name, detail = {}) =>
+  bus.dispatchEvent(new CustomEvent(name, { detail }));
+const on = (name, handler) =>
+  bus.addEventListener(name, (e) => handler(e.detail));
 
 // ---------- State ----------
 const state = {
   user: { ...DEFAULT_START },
-  weather: {},          // id -> { temp, main, desc, wind, rain }
-  ratings: {},          // id -> { level, reason }
+  weather: {}, // id -> { temp, main, desc, wind, rain }
+  ratings: {}, // id -> { level, reason }
   selectedId: null,
   filter: "recommended",
-  demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY"
+  demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
 };
 
 let map, userMarker, routeControl;
@@ -68,12 +165,16 @@ const el = {
   nearby: $("nearbyList"),
   btnRecommended: $("showRecommended"),
   btnAll: $("showAll"),
-  btnClose: $("closeTrip")
+  btnClose: $("closeTrip"),
 };
 
 // ---------- Helpers ----------
 const byId = (id) => DESTINATIONS.find((d) => d.id === id);
-const levelText = { good: "Good for today", fair: "Okay, with care", avoid: "Not advised now" };
+const levelText = {
+  good: "Good for today",
+  fair: "Okay, with care",
+  avoid: "Not advised now",
+};
 
 function setStatus(text, warn = false) {
   el.status.textContent = text;
@@ -85,7 +186,8 @@ function distanceKm(a, b) {
   const rad = (x) => (x * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 +
+  const h =
+    Math.sin(dLat / 2) ** 2 +
     Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
@@ -106,7 +208,7 @@ async function fetchWeatherFor(dest) {
     main: data.weather[0].main,
     desc: data.weather[0].description,
     wind: data.wind ? data.wind.speed : 0,
-    rain: data.rain ? data.rain["1h"] || 0 : 0
+    rain: data.rain ? data.rain["1h"] || 0 : 0,
   };
 }
 
@@ -116,7 +218,7 @@ function demoWeather(dest) {
     { main: "Clear", desc: "clear sky", rain: 0 },
     { main: "Clouds", desc: "scattered clouds", rain: 0 },
     { main: "Rain", desc: "light rain", rain: 2 },
-    { main: "Thunderstorm", desc: "thunderstorm", rain: 8 }
+    { main: "Thunderstorm", desc: "thunderstorm", rain: 8 },
   ];
   const pick = options[Math.floor(Math.random() * options.length)];
   return { ...pick, temp: 24 + Math.random() * 9, wind: Math.random() * 8 };
@@ -133,22 +235,33 @@ async function loadWeather() {
     if (r.status === "fulfilled") state.weather[DESTINATIONS[i].id] = r.value;
     else {
       failed++;
-      if (!firstError) firstError = r.reason && r.reason.message ? r.reason.message : String(r.reason);
+      if (!firstError)
+        firstError =
+          r.reason && r.reason.message ? r.reason.message : String(r.reason);
     }
   });
 
   if (failed === DESTINATIONS.length) {
     console.error("Weather failed:", firstError);
     let hint = "Check your internet connection.";
-    if (firstError.includes("401")) hint = "The API key is invalid or not active yet (new keys can take up to a couple of hours).";
-    else if (firstError.includes("429")) hint = "Too many requests. Wait a minute and refresh.";
-    else if (firstError.includes("Failed to fetch")) hint = "The request was blocked. Check your internet connection or ad blocker.";
+    if (firstError.includes("401"))
+      hint =
+        "The API key is invalid or not active yet (new keys can take up to a couple of hours).";
+    else if (firstError.includes("429"))
+      hint = "Too many requests. Wait a minute and refresh.";
+    else if (firstError.includes("Failed to fetch"))
+      hint =
+        "The request was blocked. Check your internet connection or ad blocker.";
     setStatus(`Could not load weather (${firstError}). ${hint}`, true);
     return;
   }
 
-  const changed = DESTINATIONS.filter((d) =>
-    previous[d.id] && state.weather[d.id] && previous[d.id].main !== state.weather[d.id].main);
+  const changed = DESTINATIONS.filter(
+    (d) =>
+      previous[d.id] &&
+      state.weather[d.id] &&
+      previous[d.id].main !== state.weather[d.id].main,
+  );
 
   emit("weather:update", { failed });
   if (changed.length) emit("weather:change", { changed });
@@ -163,34 +276,57 @@ function rate(dest, w) {
   switch (dest.type) {
     case "culture":
       return stormy
-        ? { level: "fair", reason: "Storm risk on the way, but the sights are indoors" }
-        : { level: "good", reason: rainy ? "Rain-friendly, mostly indoors" : "Comfortable for sightseeing" };
+        ? {
+            level: "fair",
+            reason: "Storm risk on the way, but the sights are indoors",
+          }
+        : {
+            level: "good",
+            reason: rainy
+              ? "Rain-friendly, mostly indoors"
+              : "Comfortable for sightseeing",
+          };
     case "beach":
-      if (stormy || rainy) return { level: "avoid", reason: "Rain or rough weather at the beach" };
-      if (w.temp >= 34) return { level: "fair", reason: "Very hot, bring water and shade" };
+      if (stormy || rainy)
+        return { level: "avoid", reason: "Rain or rough weather at the beach" };
+      if (w.temp >= 34)
+        return { level: "fair", reason: "Very hot, bring water and shade" };
       return { level: "good", reason: "Dry and bright for the beach" };
     case "waterfall":
-      if (stormy || heavy) return { level: "avoid", reason: "Heavy rain can flood the falls" };
-      if (rainy) return { level: "fair", reason: "Slippery trails, go carefully" };
+      if (stormy || heavy)
+        return { level: "avoid", reason: "Heavy rain can flood the falls" };
+      if (rainy)
+        return { level: "fair", reason: "Slippery trails, go carefully" };
       return { level: "good", reason: "Good conditions for the falls" };
     case "adventure":
-      if (stormy || rainy) return { level: "avoid", reason: "Rides and trails are risky in rain" };
+      if (stormy || rainy)
+        return { level: "avoid", reason: "Rides and trails are risky in rain" };
       return { level: "good", reason: "Dry conditions for outdoor activities" };
     default: // nature
-      if (stormy) return { level: "avoid", reason: "Storm conditions outdoors" };
-      if (rainy) return { level: "fair", reason: "Rain showers, bring a raincoat" };
+      if (stormy)
+        return { level: "avoid", reason: "Storm conditions outdoors" };
+      if (rainy)
+        return { level: "fair", reason: "Rain showers, bring a raincoat" };
       return { level: "good", reason: "Pleasant for a nature visit" };
   }
 }
 
 // ---------- Rendering ----------
 function pinIcon(level) {
-  return L.divIcon({ className: "", html: `<div class="pin ${level}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
+  return L.divIcon({
+    className: "",
+    html: `<div class="pin ${level}"></div>`,
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
+  });
 }
 
 function visibleDestinations() {
-  return DESTINATIONS.filter((d) => state.ratings[d.id] &&
-    (state.filter === "all" || state.ratings[d.id].level !== "avoid"));
+  return DESTINATIONS.filter(
+    (d) =>
+      state.ratings[d.id] &&
+      (state.filter === "all" || state.ratings[d.id].level !== "avoid"),
+  );
 }
 
 function renderMarkers() {
@@ -198,8 +334,13 @@ function renderMarkers() {
   visibleDestinations().forEach((d) => {
     const w = state.weather[d.id];
     const r = state.ratings[d.id];
-    const m = L.marker([d.lat, d.lng], { icon: pinIcon(r.level), title: d.name }).addTo(map);
-    m.bindPopup(`<strong>${d.name}</strong><br>${describeWeather(w)}<br>${levelText[r.level]}`);
+    const m = L.marker([d.lat, d.lng], {
+      icon: pinIcon(r.level),
+      title: d.name,
+    }).addTo(map);
+    m.bindPopup(
+      `<strong>${d.name}</strong><br>${describeWeather(w)}<br>${levelText[r.level]}`,
+    );
     m.on("click", () => emit("destination:select", { id: d.id }));
     markers[d.id] = m;
   });
@@ -223,7 +364,10 @@ function renderList() {
     return;
   }
   const order = { good: 0, fair: 1, avoid: 2 };
-  items.sort((a, b) => order[state.ratings[a.id].level] - order[state.ratings[b.id].level]);
+  items.sort(
+    (a, b) =>
+      order[state.ratings[a.id].level] - order[state.ratings[b.id].level],
+  );
   el.list.innerHTML = items.map((d) => `<li>${cardHTML(d)}</li>`).join("");
 }
 
@@ -251,14 +395,19 @@ function calculateRoute(dest) {
   if (routeControl) map.removeControl(routeControl);
 
   routeControl = L.Routing.control({
-    waypoints: [L.latLng(state.user.lat, state.user.lng), L.latLng(dest.lat, dest.lng)],
-    router: L.Routing.osrmv1({ serviceUrl: "https://router.project-osrm.org/route/v1" }),
+    waypoints: [
+      L.latLng(state.user.lat, state.user.lng),
+      L.latLng(dest.lat, dest.lng),
+    ],
+    router: L.Routing.osrmv1({
+      serviceUrl: "https://router.project-osrm.org/route/v1",
+    }),
     createMarker: () => null,
     addWaypoints: false,
     routeWhileDragging: false,
     show: false,
     fitSelectedRoutes: true,
-    lineOptions: { styles: [{ color: "#0e5a68", weight: 6, opacity: 0.85 }] }
+    lineOptions: { styles: [{ color: "#0e5a68", weight: 6, opacity: 0.85 }] },
   }).addTo(map);
 
   routeControl.on("routesfound", (e) => {
@@ -267,27 +416,31 @@ function calculateRoute(dest) {
       id: dest.id,
       minutes: r.summary.totalTime / 60,
       km: r.summary.totalDistance / 1000,
-      steps: r.instructions.map((i) => i.text)
+      steps: r.instructions.map((i) => i.text),
     });
   });
 
   // If the routing service fails, fall back to a straight-line estimate
   routeControl.on("routingerror", () => {
     const km = distanceKm(state.user, dest) * 1.3; // roads are longer than straight lines
-    setStatus("Route service unavailable. Showing a rough estimate instead.", true);
+    setStatus(
+      "Route service unavailable. Showing a rough estimate instead.",
+      true,
+    );
     emit("route:calculated", {
       id: dest.id,
       minutes: (km / FALLBACK_SPEED_KMH) * 60,
       km,
-      steps: ["Live directions are unavailable. Head toward the destination marker on the map."]
+      steps: [
+        "Live directions are unavailable. Head toward the destination marker on the map.",
+      ],
     });
   });
 }
 
 // ---------- Nearby ----------
 function findNearby(dest, count = 3) {
-  return DESTINATIONS
-    .filter((d) => d.id !== dest.id && state.weather[d.id])
+  return DESTINATIONS.filter((d) => d.id !== dest.id && state.weather[d.id])
     .map((d) => ({ d, km: distanceKm(dest, d) }))
     .sort((a, b) => a.km - b.km)
     .slice(0, count);
@@ -305,11 +458,20 @@ on("weather:update", ({ failed }) => {
   DESTINATIONS.forEach((d) => {
     if (state.weather[d.id]) state.ratings[d.id] = rate(d, state.weather[d.id]);
   });
-  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   if (state.demoMode) {
-    setStatus("Demo mode: showing sample weather. Add your OpenWeather API key in script.js for live data.", true);
+    setStatus(
+      "Demo mode: showing sample weather. Add your OpenWeather API key in script.js for live data.",
+      true,
+    );
   } else if (failed) {
-    setStatus(`Updated ${time}. Weather is missing for ${failed} place(s).`, true);
+    setStatus(
+      `Updated ${time}. Weather is missing for ${failed} place(s).`,
+      true,
+    );
   } else {
     setStatus(`Live weather updated at ${time}.`);
   }
@@ -317,7 +479,9 @@ on("weather:update", ({ failed }) => {
 });
 
 on("weather:change", ({ changed }) => {
-  setStatus(`Weather changed at ${changed.map((d) => d.name).join(", ")}. Recommendations updated.`);
+  setStatus(
+    `Weather changed at ${changed.map((d) => d.name).join(", ")}. Recommendations updated.`,
+  );
 });
 
 on("recommendation:ready", () => {
@@ -335,18 +499,25 @@ on("destination:select", ({ id }) => {
 on("route:calculated", (route) => {
   const dest = byId(route.id);
   renderTrip(dest, route);
-  if (!el.status.classList.contains("warn")) setStatus(`Route to ${dest.name} ready.`);
+  if (!el.status.classList.contains("warn"))
+    setStatus(`Route to ${dest.name} ready.`);
   emit("nearby:found", { id: dest.id, places: findNearby(dest) });
 });
 
 on("nearby:found", ({ places }) => {
   el.nearby.innerHTML = places
-    .map(({ d, km }) => `<li>${cardHTML(d, ` · ${km.toFixed(0)} km away`)}</li>`)
+    .map(
+      ({ d, km }) => `<li>${cardHTML(d, ` · ${km.toFixed(0)} km away`)}</li>`,
+    )
     .join("");
 });
 
 on("mapstyle:change", ({ name }) => {
-  try { localStorage.setItem("mindaan-map-style", name); } catch (e) { /* storage blocked */ }
+  try {
+    localStorage.setItem("mindaan-map-style", name);
+  } catch (e) {
+    /* storage blocked */
+  }
   setStatus(`Map style: ${name}.`);
 });
 
@@ -358,19 +529,36 @@ function initMap() {
   const osm = "&copy; OpenStreetMap contributors";
   const carto = `${osm} &copy; CARTO`;
   const baseLayers = {
-    "Standard": L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: osm }),
-    "Light": L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: carto }),
-    "Dark": L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: carto }),
-    "Terrain": L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: `${osm}, SRTM | &copy; OpenTopoMap (CC-BY-SA)` }),
-    "Satellite": L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Tiles &copy; Esri" })
+    Standard: L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom: 18, attribution: osm },
+    ),
+    Light: L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19, subdomains: "abcd", attribution: carto },
+    ),
+    Dark: L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      { maxZoom: 19, subdomains: "abcd", attribution: carto },
+    ),
+    Terrain: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+      maxZoom: 17,
+      attribution: `${osm}, SRTM | &copy; OpenTopoMap (CC-BY-SA)`,
+    }),
+    Satellite: L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 18, attribution: "Tiles &copy; Esri" },
+    ),
   };
 
   // OpenWeather map layers (need a real API key)
   const overlays = {};
   if (!state.demoMode) {
-    const owm = (layer) => L.tileLayer(
-      `https://tile.openweathermap.org/map/${layer}/{z}/{x}/{y}.png?appid=${OPENWEATHER_API_KEY}`,
-      { opacity: 0.6, attribution: "Weather &copy; OpenWeather" });
+    const owm = (layer) =>
+      L.tileLayer(
+        `https://tile.openweathermap.org/map/${layer}/{z}/{x}/{y}.png?appid=${OPENWEATHER_API_KEY}`,
+        { opacity: 0.6, attribution: "Weather &copy; OpenWeather" },
+      );
     overlays["Clouds"] = owm("clouds_new");
     overlays["Rain"] = owm("precipitation_new");
     overlays["Wind"] = owm("wind_new");
@@ -379,7 +567,11 @@ function initMap() {
 
   // Restore the style the user picked last time
   let saved = null;
-  try { saved = localStorage.getItem("mindaan-map-style"); } catch (e) { /* storage blocked */ }
+  try {
+    saved = localStorage.getItem("mindaan-map-style");
+  } catch (e) {
+    /* storage blocked */
+  }
   (baseLayers[saved] || baseLayers["Standard"]).addTo(map);
 
   L.control.layers(baseLayers, overlays, { position: "topright" }).addTo(map);
@@ -392,7 +584,10 @@ function initMap() {
 
 function placeUserMarker() {
   if (userMarker) map.removeLayer(userMarker);
-  userMarker = L.marker([state.user.lat, state.user.lng], { icon: pinIcon("you"), title: "Your start" })
+  userMarker = L.marker([state.user.lat, state.user.lng], {
+    icon: pinIcon("you"),
+    title: "Your start",
+  })
     .addTo(map)
     .bindPopup(`Start: ${state.user.name}`);
 }
@@ -401,11 +596,17 @@ function locateUser() {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      state.user = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: "your location" };
+      state.user = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        name: "your location",
+      };
       placeUserMarker();
     },
-    () => { /* keep the default start if permission is denied */ },
-    { timeout: 8000 }
+    () => {
+      /* keep the default start if permission is denied */
+    },
+    { timeout: 8000 },
   );
 }
 
@@ -421,7 +622,10 @@ el.nearby.addEventListener("click", (e) => {
 });
 
 el.btnClose.addEventListener("click", () => {
-  if (routeControl) { map.removeControl(routeControl); routeControl = null; }
+  if (routeControl) {
+    map.removeControl(routeControl);
+    routeControl = null;
+  }
   state.selectedId = null;
   el.trip.hidden = true;
   el.browse.hidden = false;
