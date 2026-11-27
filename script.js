@@ -144,6 +144,7 @@ const state = {
   ratings: {}, // id -> { level, reason }
   selectedId: null,
   filter: "recommended",
+  searchQuery: "",
   demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
 };
 
@@ -163,6 +164,7 @@ const el = {
   etaDistance: $("etaDistance"),
   directions: $("directions"),
   nearby: $("nearbyList"),
+  search: $("destinationSearch"),
   btnRecommended: $("showRecommended"),
   btnAll: $("showAll"),
   btnClose: $("closeTrip"),
@@ -322,11 +324,14 @@ function pinIcon(level) {
 }
 
 function visibleDestinations() {
-  return DESTINATIONS.filter(
-    (d) =>
+  const query = state.searchQuery.trim().toLowerCase();
+  return DESTINATIONS.filter((d) => {
+    const matchesFilter =
       state.ratings[d.id] &&
-      (state.filter === "all" || state.ratings[d.id].level !== "avoid"),
-  );
+      (state.filter === "all" || state.ratings[d.id].level !== "avoid");
+    const searchable = `${d.name} ${d.place} ${d.type}`.toLowerCase();
+    return matchesFilter && (!query || searchable.includes(query));
+  });
 }
 
 function renderMarkers() {
@@ -360,7 +365,9 @@ function cardHTML(d, extra = "") {
 function renderList() {
   const items = visibleDestinations();
   if (!items.length) {
-    el.list.innerHTML = `<li class="empty">No destination suits today's weather. Switch to All to see everything.</li>`;
+    el.list.innerHTML = state.searchQuery
+      ? `<li class="empty">No destinations match your search.</li>`
+      : `<li class="empty">No destination suits today's weather. Switch to All to see everything.</li>`;
     return;
   }
   const order = { good: 0, fair: 1, avoid: 2 };
@@ -617,6 +624,10 @@ function setFilter(filter) {
 }
 el.btnRecommended.addEventListener("click", () => setFilter("recommended"));
 el.btnAll.addEventListener("click", () => setFilter("all"));
+el.search.addEventListener("input", () => {
+  state.searchQuery = el.search.value;
+  emit("recommendation:ready");
+});
 
 // ---------- Start ----------
 document.addEventListener("DOMContentLoaded", () => emit("pageload"));

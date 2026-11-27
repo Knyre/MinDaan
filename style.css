@@ -127,6 +127,40 @@ button { font: inherit; cursor: pointer; }
   color: #fff;
 }
 
+.search-wrap {
+  margin-bottom: 12px;
+}
+
+.search-wrap input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.search-wrap input:focus {
+  border-color: var(--sea);
+  box-shadow: 0 0 0 3px rgba(14, 90, 104, 0.12);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Destination cards */
 .cards {
   list-style: none;
