@@ -21,8 +21,13 @@ const DEFAULT_START = {
 const REFRESH_MINUTES = 10;
 const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachable
 
+// Places close together share one weather request (one per ~28 km grid cell).
+// With 100+ places this keeps us under OpenWeather's free limit of 60 calls/minute.
+const WEATHER_CELL_DEG = 0.25;
+const WEATHER_CACHE_KEY = "mindaan-weather-cache";
+
 // Coordinates are approximate. Verify them before final submission.
-// type: beach | waterfall | nature | adventure | culture | mountain | camping
+// type: beach | waterfall | nature | adventure | culture | mountain | camping | resort
 // tag (optional): small badge on the card, e.g. "Hidden gem"
 const DESTINATIONS = [
   {
@@ -234,6 +239,792 @@ const DESTINATIONS = [
     lat: 9.8125,
     lng: 126.159,
   },
+
+  // ----- Added: resorts and swimming spots -----
+  // Bukidnon (spring pools and cold-water swimming)
+  {
+    id: "mangima",
+    name: "Mangima Spring Resort and Bike Park",
+    place: "Manolo Fortich, Bukidnon",
+    type: "resort",
+    tag: "4 pools",
+    lat: 8.3754,
+    lng: 124.8803,
+  },
+  {
+    id: "rrspring",
+    name: "RR Family Spring Resort",
+    place: "Maramag, Bukidnon",
+    type: "resort",
+    tag: "Pools",
+    lat: 7.8303,
+    lng: 125.0302,
+  },
+  {
+    id: "nasuli",
+    name: "Nasuli Cold Spring",
+    place: "Malaybalay, Bukidnon",
+    type: "resort",
+    tag: "Cold spring",
+    lat: 8.0008,
+    lng: 125.1265,
+  },
+  {
+    id: "mgg",
+    name: "MGG Resort",
+    place: "Pangantucan, Bukidnon",
+    type: "resort",
+    tag: "Hidden gem",
+    lat: 7.8042,
+    lng: 124.8497,
+  },
+  {
+    id: "bamboosprings",
+    name: "Bamboo Springs Park",
+    place: "Valencia City, Bukidnon",
+    type: "resort",
+    tag: "Pools",
+    lat: 7.8994,
+    lng: 125.092,
+  },
+
+  // Opol, Misamis Oriental (closest beach resorts to Cagayan de Oro)
+  {
+    id: "appletree",
+    name: "Apple Tree Resort & Hotel",
+    place: "Opol, Misamis Oriental",
+    type: "resort",
+    tag: "Beach + pool",
+    lat: 8.5177,
+    lng: 124.5818,
+  },
+  {
+    id: "sanpedro",
+    name: "San Pedro Beach Resort",
+    place: "Opol, Misamis Oriental",
+    type: "resort",
+    lat: 8.5174,
+    lng: 124.5854,
+  },
+  {
+    id: "secretaj",
+    name: "Secret AJ Resort",
+    place: "Opol, Misamis Oriental",
+    type: "resort",
+    tag: "Hidden gem",
+    lat: 8.4977,
+    lng: 124.543,
+  },
+
+  // Camiguin
+  {
+    id: "paras",
+    name: "Paras Beach Resort",
+    place: "Mambajao, Camiguin",
+    type: "resort",
+    lat: 9.2435,
+    lng: 124.6615,
+  },
+  {
+    id: "goldensunset",
+    name: "Golden Sunset Beach Club",
+    place: "Mambajao, Camiguin",
+    type: "resort",
+    tag: "Pool",
+    lat: 9.2382,
+    lng: 124.654,
+  },
+
+  // Misamis Occidental and Iligan
+  {
+    id: "kahakai",
+    name: "Kahakai Resort",
+    place: "Aloran, Misamis Occidental",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.4456,
+    lng: 123.8226,
+  },
+  {
+    id: "lorencita",
+    name: "Villa Lorencita Beach Resort",
+    place: "Clarin, Misamis Occidental",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.2229,
+    lng: 123.8633,
+  },
+  {
+    id: "fourone",
+    name: "Four One Beach Resort",
+    place: "Maria Cristina, Iligan City",
+    type: "resort",
+    lat: 8.1972,
+    lng: 124.1908,
+  },
+
+  // Davao and Samal Island
+  {
+    id: "paradiseisland",
+    name: "Paradise Island Park & Beach Resort",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    lat: 7.1024,
+    lng: 125.6638,
+  },
+  {
+    id: "clubsamal",
+    name: "Club Samal Resort",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    tag: "Pool",
+    lat: 7.1161,
+    lng: 125.6708,
+  },
+  {
+    id: "chemas",
+    name: "Chema's by the Sea",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    tag: "2 pools",
+    lat: 7.0949,
+    lng: 125.6642,
+  },
+  {
+    id: "islandgarden",
+    name: "Island Garden Resort Pangubatan",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    tag: "Infinity pool",
+    lat: 6.9336,
+    lng: 125.7874,
+  },
+
+  // Mati, Davao Oriental
+  {
+    id: "sheepys",
+    name: "Sheepy's Surfside Beach Resort",
+    place: "Dahican, Mati, Davao Oriental",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.8942,
+    lng: 126.3009,
+  },
+  {
+    id: "pujadabay",
+    name: "Pujada Bay Beach Resort",
+    place: "Mati, Davao Oriental",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.9088,
+    lng: 126.18,
+  },
+
+  // Zamboanga
+  {
+    id: "copacabana",
+    name: "Copacabana Beach Resort",
+    place: "Zamboanga City",
+    type: "resort",
+    tag: "Beach + pool",
+    lat: 7.0527,
+    lng: 121.909,
+  },
+  {
+    id: "puertovilla",
+    name: "Puerto Villa Beach Resort",
+    place: "Zamboanga City",
+    type: "resort",
+    tag: "3 pools",
+    lat: 7.0512,
+    lng: 121.9079,
+  },
+  {
+    id: "loves",
+    name: "Love's Beach Resort",
+    place: "Liloy, Zamboanga del Norte",
+    type: "resort",
+    lat: 8.1577,
+    lng: 122.6597,
+  },
+
+  // General Santos
+  {
+    id: "dolores",
+    name: "Dolores Tropicana Resort",
+    place: "General Santos City",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.0182,
+    lng: 125.1356,
+  },
+  {
+    id: "london",
+    name: "London Beach Resort",
+    place: "General Santos City",
+    type: "resort",
+    lat: 5.9901,
+    lng: 125.1197,
+  },
+
+  // Siargao
+  {
+    id: "islacabana",
+    name: "Isla Cabana Resort",
+    place: "General Luna, Siargao",
+    type: "resort",
+    lat: 9.7899,
+    lng: 126.1633,
+  },
+  {
+    id: "reefbeach",
+    name: "Reef Beach Resort",
+    place: "General Luna, Siargao",
+    type: "resort",
+    lat: 9.8025,
+    lng: 126.1605,
+  },
+
+  // ----- Added: more resorts across Mindanao -----
+
+  // Zamboanga Peninsula
+  {
+    id: "gratum",
+    name: "Gratum Beach Resort",
+    place: "Dapitan City, Zamboanga del Norte",
+    type: "resort",
+    lat: 8.7239,
+    lng: 123.4036,
+  },
+  {
+    id: "dakak",
+    name: "Dakak Beachside Golf & Resort",
+    place: "Dapitan City, Zamboanga del Norte",
+    type: "resort",
+    tag: "Beach + golf",
+    lat: 8.6953,
+    lng: 123.3934,
+  },
+  {
+    id: "royalfarm",
+    name: "Royal Farm Resort",
+    place: "Dipolog City, Zamboanga del Norte",
+    type: "resort",
+    tag: "Pools",
+    lat: 8.5614,
+    lng: 123.3683,
+  },
+  {
+    id: "villapablea",
+    name: "Villa Pablea Mountain Resort",
+    place: "Rizal, Zamboanga del Norte",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.5409,
+    lng: 123.5592,
+  },
+  {
+    id: "lantau",
+    name: "Lantau Beach",
+    place: "Tukuran, Zamboanga del Sur",
+    type: "resort",
+    tag: "Water park",
+    lat: 7.849,
+    lng: 123.5473,
+  },
+  {
+    id: "fourqueens",
+    name: "Four Queens Resort",
+    place: "Pagadian City, Zamboanga del Sur",
+    type: "resort",
+    tag: "Pool",
+    lat: 7.8347,
+    lng: 123.4481,
+  },
+  {
+    id: "roderics",
+    name: "Roderic's Resort",
+    place: "Ipil, Zamboanga Sibugay",
+    type: "resort",
+    tag: "Pool",
+    lat: 7.7937,
+    lng: 122.5839,
+  },
+
+  // Misamis Occidental and Lanao del Norte
+  {
+    id: "agricio",
+    name: "Agricio Farm and Resort",
+    place: "Oroquieta City, Misamis Occidental",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.4857,
+    lng: 123.7795,
+  },
+  {
+    id: "costadelsol",
+    name: "Costa del Sol Resort Hotel",
+    place: "Oroquieta City, Misamis Occidental",
+    type: "resort",
+    lat: 8.4913,
+    lng: 123.8026,
+  },
+  {
+    id: "daydream",
+    name: "Daydream Ranch Resort",
+    place: "Plaridel, Misamis Occidental",
+    type: "resort",
+    tag: "Salt-water pool",
+    lat: 8.6133,
+    lng: 123.7051,
+  },
+  {
+    id: "kenjelo",
+    name: "Kenjelo Recreation",
+    place: "Oroquieta City, Misamis Occidental",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.4358,
+    lng: 123.7482,
+  },
+  {
+    id: "villatagalog",
+    name: "Villa Tagalog Beach Resort",
+    place: "Panaon, Misamis Occidental",
+    type: "resort",
+    tag: "Beach + pools",
+    lat: 8.37,
+    lng: 123.8432,
+  },
+  {
+    id: "horizons",
+    name: "Horizons Resort Splash-Away Waterpark",
+    place: "Baroy, Lanao del Norte",
+    type: "resort",
+    tag: "Water park",
+    lat: 8.0057,
+    lng: 123.7815,
+  },
+
+  // Misamis Oriental and Bukidnon highlands
+  {
+    id: "hiddenoasis",
+    name: "Hidden Oasis Resort",
+    place: "Gingoog City, Misamis Oriental",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.8227,
+    lng: 125.0979,
+  },
+  {
+    id: "dukabay",
+    name: "Duka Bay Resort",
+    place: "Medina, Misamis Oriental",
+    type: "resort",
+    tag: "Snorkeling",
+    lat: 8.9282,
+    lng: 124.9989,
+  },
+  {
+    id: "mantangale",
+    name: "Mantangale Alibuag Dive Resort",
+    place: "Balingoan, Misamis Oriental",
+    type: "resort",
+    tag: "Beach + pool",
+    lat: 9.0062,
+    lng: 124.8585,
+  },
+  {
+    id: "ultrawinds",
+    name: "Ultra Winds Mountain Resort",
+    place: "Baungon, Bukidnon",
+    type: "resort",
+    tag: "Pools + city view",
+    lat: 8.4161,
+    lng: 124.6451,
+  },
+  {
+    id: "chali",
+    name: "Chali Resort & Conference Center",
+    place: "Cagayan de Oro City",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.4726,
+    lng: 124.702,
+  },
+  {
+    id: "coconutbay",
+    name: "Coconut Bay",
+    place: "Cagayan de Oro City",
+    type: "resort",
+    lat: 8.4738,
+    lng: 124.7111,
+  },
+  {
+    id: "dahilayanforest",
+    name: "Dahilayan Forest Park Resort",
+    place: "Manolo Fortich, Bukidnon",
+    type: "resort",
+    tag: "Cool highlands",
+    lat: 8.204,
+    lng: 124.8571,
+  },
+  {
+    id: "pinegrove",
+    name: "Pinegrove Mountain Lodge",
+    place: "Manolo Fortich, Bukidnon",
+    type: "resort",
+    tag: "Cool highlands",
+    lat: 8.2059,
+    lng: 124.8574,
+  },
+  {
+    id: "dahilayangardens",
+    name: "Dahilayan Gardens and Resort",
+    place: "Manolo Fortich, Bukidnon",
+    type: "resort",
+    tag: "Camping",
+    lat: 8.2109,
+    lng: 124.8593,
+  },
+
+  // Caraga: Agusan, Surigao and Dinagat
+  {
+    id: "almontinland",
+    name: "Almont Inland Resort",
+    place: "Butuan City, Agusan del Norte",
+    type: "resort",
+    tag: "3 pools",
+    lat: 8.9463,
+    lng: 125.5294,
+  },
+  {
+    id: "amontay",
+    name: "Amontay Beach Resort",
+    place: "Butuan City, Agusan del Norte",
+    type: "resort",
+    lat: 8.9895,
+    lng: 125.3223,
+  },
+  {
+    id: "elsas",
+    name: "7's Elsa's Resort",
+    place: "Butuan City, Agusan del Norte",
+    type: "resort",
+    tag: "Pool slides",
+    lat: 8.9838,
+    lng: 125.5603,
+  },
+  {
+    id: "gazebo",
+    name: "Gazebo Pools and Restaurant",
+    place: "Cabadbaran City, Agusan del Norte",
+    type: "resort",
+    tag: "4 pools",
+    lat: 9.1242,
+    lng: 125.5454,
+  },
+  {
+    id: "almontbeach",
+    name: "Almont Beach Resort",
+    place: "Surigao City, Surigao del Norte",
+    type: "resort",
+    lat: 9.8095,
+    lng: 125.4582,
+  },
+  {
+    id: "fiestadive",
+    name: "Fiesta Dive Resort",
+    place: "Surigao City, Surigao del Norte",
+    type: "resort",
+    tag: "Pool",
+    lat: 9.8001,
+    lng: 125.4407,
+  },
+  {
+    id: "bagarabon",
+    name: "Mt. Bagarabon Beach Hotel",
+    place: "Surigao City, Surigao del Norte",
+    type: "resort",
+    tag: "Pool + pebble beach",
+    lat: 9.8139,
+    lng: 125.4386,
+  },
+  {
+    id: "cadaya",
+    name: "Cadaya Resorts",
+    place: "Tubajon, Dinagat Islands",
+    type: "resort",
+    tag: "Hidden gem",
+    lat: 10.3197,
+    lng: 125.5509,
+  },
+  {
+    id: "islavida",
+    name: "Islavida Beach Resort",
+    place: "Britania, San Agustin, Surigao del Sur",
+    type: "resort",
+    tag: "Pool",
+    lat: 8.6937,
+    lng: 126.2106,
+  },
+  {
+    id: "alimaarq",
+    name: "Alima ARQ Beach Resort",
+    place: "Britania, San Agustin, Surigao del Sur",
+    type: "resort",
+    lat: 8.6938,
+    lng: 126.2091,
+  },
+  {
+    id: "naidz",
+    name: "Naidz Beach Resort",
+    place: "Lianga, Surigao del Sur",
+    type: "resort",
+    lat: 8.6629,
+    lng: 126.1319,
+  },
+
+  // Cotabato, South Cotabato, Sultan Kudarat and Sarangani
+  {
+    id: "maupot",
+    name: "Sitio Maupot Family Resort",
+    place: "Magpet, Cotabato",
+    type: "resort",
+    tag: "Mt. Apo view",
+    lat: 7.1069,
+    lng: 125.1477,
+  },
+  {
+    id: "jacs",
+    name: "JACS Hilltop Resort",
+    place: "Kidapawan City, Cotabato",
+    type: "resort",
+    tag: "Infinity pool",
+    lat: 7.021,
+    lng: 125.1528,
+  },
+  {
+    id: "hridaya",
+    name: "Hridaya",
+    place: "Kidapawan City, Cotabato",
+    type: "resort",
+    tag: "Pool",
+    lat: 7.0438,
+    lng: 125.1096,
+  },
+  {
+    id: "riverranch",
+    name: "River Ranch Resort",
+    place: "Tupi, South Cotabato",
+    type: "resort",
+    tag: "Pool + ATV",
+    lat: 6.3868,
+    lng: 124.9098,
+  },
+  {
+    id: "tuburan",
+    name: "Tuburan Mountain View Resort",
+    place: "Tupi, South Cotabato",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.3944,
+    lng: 124.9088,
+  },
+  {
+    id: "carpenterhill",
+    name: "The Farm @ Carpenter Hill",
+    place: "Koronadal City, South Cotabato",
+    type: "resort",
+    lat: 6.463,
+    lng: 124.8787,
+  },
+  {
+    id: "aguafrio",
+    name: "Agua Frio Garden Resort",
+    place: "Koronadal City, South Cotabato",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.4856,
+    lng: 124.8397,
+  },
+  {
+    id: "jamms",
+    name: "Jamms Mountain Resort",
+    place: "Tantangan, South Cotabato",
+    type: "resort",
+    tag: "Cold spring",
+    lat: 6.5499,
+    lng: 124.7575,
+  },
+  {
+    id: "smresort",
+    name: "S&M Resort and Functions",
+    place: "Tacurong City, Sultan Kudarat",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.6461,
+    lng: 124.6634,
+  },
+  {
+    id: "lacaridad",
+    name: "La Caridad Palm Resort",
+    place: "Tacurong City, Sultan Kudarat",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.7094,
+    lng: 124.6946,
+  },
+  {
+    id: "catherine",
+    name: "Catherine Resort",
+    place: "Tacurong City, Sultan Kudarat",
+    type: "resort",
+    tag: "2 pools",
+    lat: 6.6582,
+    lng: 124.7017,
+  },
+  {
+    id: "glanwhitesand",
+    name: "Glan Whitesand Beach Resort",
+    place: "Glan, Sarangani",
+    type: "resort",
+    lat: 5.8995,
+    lng: 125.2385,
+  },
+  {
+    id: "tiago",
+    name: "Tiago Beach Resort",
+    place: "Glan, Sarangani",
+    type: "resort",
+    lat: 5.7601,
+    lng: 125.2215,
+  },
+  {
+    id: "haciendadonjuan",
+    name: "Hacienda Don Juan",
+    place: "Glan, Sarangani",
+    type: "resort",
+    lat: 5.8908,
+    lng: 125.2269,
+  },
+  {
+    id: "wong",
+    name: "WONG Exclusive Beach Resort",
+    place: "Glan, Sarangani",
+    type: "resort",
+    tag: "Camping",
+    lat: 5.7473,
+    lng: 125.2263,
+  },
+  {
+    id: "puntaisla",
+    name: "Punta Isla Lake Resort",
+    place: "Lake Sebu, South Cotabato",
+    type: "resort",
+    tag: "Floating restaurant",
+    lat: 6.2177,
+    lng: 124.7051,
+  },
+  {
+    id: "sunrisegarden",
+    name: "Sunrise Garden Lake Resort",
+    place: "Lake Sebu, South Cotabato",
+    type: "resort",
+    lat: 6.2295,
+    lng: 124.7283,
+  },
+  {
+    id: "sabalai",
+    name: "Sa Balai Lake View Resort",
+    place: "Lake Sebu, South Cotabato",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.2424,
+    lng: 124.7129,
+  },
+  {
+    id: "sarse",
+    name: "Sarse Paradise Resort",
+    place: "T'boli, South Cotabato",
+    type: "resort",
+    tag: "Pool",
+    lat: 6.2237,
+    lng: 124.8204,
+  },
+
+  // Davao Region
+  {
+    id: "dleonor",
+    name: "D'Leonor Inland Resort & Adventure Park",
+    place: "Buhangin, Davao City",
+    type: "resort",
+    tag: "Wave pool",
+    lat: 7.1487,
+    lng: 125.6224,
+  },
+  {
+    id: "eden",
+    name: "Eden Nature Park & Resort",
+    place: "Toril, Davao City",
+    type: "resort",
+    tag: "Cool highlands",
+    lat: 7.0292,
+    lng: 125.3993,
+  },
+  {
+    id: "montefrio",
+    name: "MonteFrio Garden Resort",
+    place: "Digos City, Davao del Sur",
+    type: "resort",
+    tag: "Cold pool",
+    lat: 6.9325,
+    lng: 125.2867,
+  },
+  {
+    id: "loretos",
+    name: "Loreto's Rainbow Mountain Resort",
+    place: "Digos City, Davao del Sur",
+    type: "resort",
+    tag: "Infinity pool",
+    lat: 6.8158,
+    lng: 125.3545,
+  },
+  {
+    id: "lumbayan",
+    name: "Lumbayan Beach Resort",
+    place: "Hagonoy, Davao del Sur",
+    type: "resort",
+    lat: 6.7197,
+    lng: 125.3732,
+  },
+  {
+    id: "hijo",
+    name: "Hijo Resorts Davao (Banana Beach)",
+    place: "Tagum City, Davao del Norte",
+    type: "resort",
+    tag: "Beach + pool",
+    lat: 7.3612,
+    lng: 125.8073,
+  },
+  {
+    id: "buenavista",
+    name: "The Island Buenavista Resort",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    tag: "Private island",
+    lat: 7.192,
+    lng: 125.7732,
+  },
+  {
+    id: "manawari",
+    name: "Manawari Beach Resort",
+    place: "Samal Island, Davao del Norte",
+    type: "resort",
+    tag: "Nightlife",
+    lat: 7.1262,
+    lng: 125.681,
+  },
 ];
 
 // ---------- Event bus ----------
@@ -320,6 +1111,26 @@ async function fetchWeatherFor(dest) {
   };
 }
 
+// Which grid cell a place belongs to (places in the same cell share weather)
+const cellKey = (d) =>
+  `${Math.round(d.lat / WEATHER_CELL_DEG)},${Math.round(d.lng / WEATHER_CELL_DEG)}`;
+
+function readWeatherCache() {
+  try {
+    return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function writeWeatherCache(cache) {
+  try {
+    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(cache));
+  } catch (e) {
+    /* storage blocked */
+  }
+}
+
 // Sample weather so the site still works before an API key is added
 function demoWeather(dest) {
   const options = [
@@ -335,7 +1146,38 @@ function demoWeather(dest) {
 async function loadWeather() {
   setStatus("Checking the weather across Mindanao…");
   const previous = { ...state.weather };
-  const results = await Promise.allSettled(DESTINATIONS.map(fetchWeatherFor));
+  // Original: one request per place (too many now that there are 100+ places)
+  // const results = await Promise.allSettled(DESTINATIONS.map(fetchWeatherFor));
+
+  // One request per grid cell, remembered for a few minutes so reloading
+  // the page does not spend more of the API limit.
+  const cells = new Map();
+  DESTINATIONS.forEach((d) => {
+    const key = state.demoMode ? d.id : cellKey(d);
+    if (!cells.has(key)) cells.set(key, d);
+  });
+  const cache = state.demoMode ? {} : readWeatherCache();
+  const maxAge = (REFRESH_MINUTES - 1) * 60 * 1000;
+  const keys = [...cells.keys()];
+  const cellResults = await Promise.allSettled(
+    keys.map(async (key) => {
+      const hit = cache[key];
+      if (hit && Date.now() - hit.t < maxAge) return hit.w;
+      const w = await fetchWeatherFor(cells.get(key));
+      cache[key] = { t: Date.now(), w };
+      return w;
+    }),
+  );
+  if (!state.demoMode) {
+    Object.keys(cache).forEach((k) => {
+      if (!cells.has(k)) delete cache[k];
+    });
+    writeWeatherCache(cache);
+  }
+  const byKey = new Map(keys.map((k, i) => [k, cellResults[i]]));
+  const results = DESTINATIONS.map((d) =>
+    byKey.get(state.demoMode ? d.id : cellKey(d)),
+  );
 
   let failed = 0;
   let firstError = "";
@@ -410,6 +1252,25 @@ function rate(dest, w) {
       if (stormy || rainy)
         return { level: "avoid", reason: "Rides and trails are risky in rain" };
       return { level: "good", reason: "Dry conditions for outdoor activities" };
+    case "resort":
+      if (stormy)
+        return {
+          level: "avoid",
+          reason: "Lightning and rough water, swimming not advised",
+        };
+      if (heavy)
+        return {
+          level: "fair",
+          reason: "Heavy rain, check that pools and cottages are open",
+        };
+      if (rainy)
+        return {
+          level: "fair",
+          reason: "Light rain, the pool is still fine but the sea may be rough",
+        };
+      if (w.temp >= 34)
+        return { level: "good", reason: "Hot day, perfect for a swim" };
+      return { level: "good", reason: "Great day for a swim" };
     case "mountain":
       if (stormy || heavy)
         return {
@@ -456,7 +1317,8 @@ function visibleDestinations() {
     const matchesFilter =
       state.ratings[d.id] &&
       (state.filter === "all" || state.ratings[d.id].level !== "avoid");
-    const searchable = `${d.name} ${d.place} ${d.type}`.toLowerCase();
+    const searchable =
+      `${d.name} ${d.place} ${d.type} ${d.tag || ""}`.toLowerCase();
     return matchesFilter && (!query || searchable.includes(query));
   });
 }
