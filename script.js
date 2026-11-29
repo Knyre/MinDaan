@@ -26,6 +26,17 @@ const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachabl
 const WEATHER_CELL_DEG = 0.25;
 const WEATHER_CACHE_KEY = "mindaan-weather-cache";
 
+// "Recommended" shows only a few famous places that suit today's weather.
+// Every other place is still on the map and found by search or the All button.
+// Most famous first: the list shows the first MAX_RECOMMENDED that are not "avoid".
+const MAX_RECOMMENDED = 8;
+const RECOMMENDED_IDS = [
+  "apo", "cloud9", "enchanted", "mariacristina", "dahilayan", "lakesebu",
+  "dahican", "tinuyan", "eagle", "hibokhibok", "kitanglad", "holon",
+  "dakak", "paradiseisland", "mangima", "eden", "tinago", "malasag",
+  "fortpilar", "peoples",
+];
+
 // Coordinates are approximate. Verify them before final submission.
 // type: beach | waterfall | nature | adventure | culture | mountain | camping | resort
 // tag (optional): small badge on the card, e.g. "Hidden gem"
@@ -1312,20 +1323,33 @@ function pinIcon(level) {
 }
 
 function visibleDestinations() {
-  const query = state.searchQuery.trim().toLowerCase();
-  return DESTINATIONS.filter((d) => {
-    const matchesFilter =
-      state.ratings[d.id] &&
-      (state.filter === "all" || state.ratings[d.id].level !== "avoid");
-    const searchable =
-      `${d.name} ${d.place} ${d.type} ${d.tag || ""}`.toLowerCase();
-    return matchesFilter && (!query || searchable.includes(query));
-  });
+  const words = state.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rated = DESTINATIONS.filter((d) => state.ratings[d.id]);
+
+  // Searching looks through every place, whatever the weather or the filter,
+  // and every word typed must match (name, place, type or tag).
+  if (words.length) {
+    return rated.filter((d) => {
+      const searchable =
+        `${d.name} ${d.place} ${d.type} ${d.tag || ""}`.toLowerCase();
+      return words.every((w) => searchable.includes(w));
+    });
+  }
+
+  if (state.filter === "all") return rated;
+
+  // Recommended: a short list of famous places that suit the weather now
+  return RECOMMENDED_IDS.map(byId)
+    .filter((d) => d && state.ratings[d.id] && state.ratings[d.id].level !== "avoid")
+    .slice(0, MAX_RECOMMENDED);
 }
 
 function renderMarkers() {
   Object.values(markers).forEach((m) => map.removeLayer(m));
-  visibleDestinations().forEach((d) => {
+  // Original: only the places in the list got a pin
+  // visibleDestinations().forEach((d) => {
+  // The map shows every place; the list is what gets shortened
+  DESTINATIONS.filter((d) => state.ratings[d.id] && state.weather[d.id]).forEach((d) => {
     const w = state.weather[d.id];
     const r = state.ratings[d.id];
     const m = L.marker([d.lat, d.lng], {
@@ -1365,6 +1389,9 @@ function renderList() {
       order[state.ratings[a.id].level] - order[state.ratings[b.id].level],
   );
   el.list.innerHTML = items.map((d) => `<li>${cardHTML(d)}</li>`).join("");
+  if (state.filter === "recommended" && !state.searchQuery.trim()) {
+    el.list.innerHTML += `<li class="empty">Top picks for today's weather. Search or tap All to see all ${DESTINATIONS.length} places. Every place is also on the map.</li>`;
+  }
 }
 
 function renderTrip(dest, route) {
