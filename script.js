@@ -1053,6 +1053,7 @@ const state = {
   selectedId: null,
   filter: "recommended",
   searchQuery: "",
+  destinationType: "all",
   demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
 };
 
@@ -1073,6 +1074,7 @@ const el = {
   directions: $("directions"),
   nearby: $("nearbyList"),
   search: $("destinationSearch"),
+  destinationType: $("destinationType"),
   btnRecommended: $("showRecommended"),
   btnAll: $("showAll"),
   btnClose: $("closeTrip"),
@@ -1324,10 +1326,13 @@ function pinIcon(level) {
 
 function visibleDestinations() {
   const words = state.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const rated = DESTINATIONS.filter((d) => state.ratings[d.id]);
+  const rated = DESTINATIONS.filter(
+    (d) =>
+      state.ratings[d.id] &&
+      (state.destinationType === "all" || d.type === state.destinationType),
+  );
 
-  // Searching looks through every place, whatever the weather or the filter,
-  // and every word typed must match (name, place, type or tag).
+  // Search matches every word against name, place, type, or tag.
   if (words.length) {
     return rated.filter((d) => {
       const searchable =
@@ -1336,7 +1341,7 @@ function visibleDestinations() {
     });
   }
 
-  if (state.filter === "all") return rated;
+  if (state.filter === "all" || state.destinationType !== "all") return rated;
 
   // Recommended: a short list of famous places that suit the weather now
   return RECOMMENDED_IDS.map(byId)
@@ -1349,7 +1354,12 @@ function renderMarkers() {
   // Original: only the places in the list got a pin
   // visibleDestinations().forEach((d) => {
   // The map shows every place; the list is what gets shortened
-  DESTINATIONS.filter((d) => state.ratings[d.id] && state.weather[d.id]).forEach((d) => {
+  DESTINATIONS.filter(
+    (d) =>
+      state.ratings[d.id] &&
+      state.weather[d.id] &&
+      (state.destinationType === "all" || d.type === state.destinationType),
+  ).forEach((d) => {
     const w = state.weather[d.id];
     const r = state.ratings[d.id];
     const m = L.marker([d.lat, d.lng], {
@@ -1378,8 +1388,9 @@ function cardHTML(d, extra = "") {
 function renderList() {
   const items = visibleDestinations();
   if (!items.length) {
-    el.list.innerHTML = state.searchQuery
-      ? `<li class="empty">No destinations match your search.</li>`
+    el.list.innerHTML =
+      state.searchQuery || state.destinationType !== "all"
+      ? `<li class="empty">No destinations match these filters.</li>`
       : `<li class="empty">No destination suits today's weather. Switch to All to see everything.</li>`;
     return;
   }
@@ -1389,7 +1400,11 @@ function renderList() {
       order[state.ratings[a.id].level] - order[state.ratings[b.id].level],
   );
   el.list.innerHTML = items.map((d) => `<li>${cardHTML(d)}</li>`).join("");
-  if (state.filter === "recommended" && !state.searchQuery.trim()) {
+  if (
+    state.filter === "recommended" &&
+    !state.searchQuery.trim() &&
+    state.destinationType === "all"
+  ) {
     el.list.innerHTML += `<li class="empty">Top picks for today's weather. Search or tap All to see all ${DESTINATIONS.length} places. Every place is also on the map.</li>`;
   }
 }
@@ -1642,6 +1657,10 @@ el.btnRecommended.addEventListener("click", () => setFilter("recommended"));
 el.btnAll.addEventListener("click", () => setFilter("all"));
 el.search.addEventListener("input", () => {
   state.searchQuery = el.search.value;
+  emit("recommendation:ready");
+});
+el.destinationType.addEventListener("change", () => {
+  state.destinationType = el.destinationType.value;
   emit("recommendation:ready");
 });
 

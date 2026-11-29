@@ -161,6 +161,30 @@ button { font: inherit; cursor: pointer; }
   border: 0;
 }
 
+.type-filter {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.type-filter select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 9px 12px;
+  font: inherit;
+}
+
+.type-filter select:focus {
+  outline: 2px solid rgba(14, 90, 104, 0.25);
+  border-color: var(--sea);
+}
+
 /* Destination cards */
 .cards {
   list-style: none;
