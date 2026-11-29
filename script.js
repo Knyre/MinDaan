@@ -1070,6 +1070,7 @@ const el = {
   tripName: $("tripName"),
   tripWeather: $("tripWeather"),
   eta: $("etaMinutes"),
+  etaLabel: $("etaLabel"),
   etaDistance: $("etaDistance"),
   directions: $("directions"),
   nearby: $("nearbyList"),
@@ -1411,9 +1412,20 @@ function renderList() {
 
 function renderTrip(dest, route) {
   const w = state.weather[dest.id];
+  const totalMinutes = Math.max(1, Math.round(route.minutes));
   el.tripName.textContent = dest.name;
   el.tripWeather.textContent = `${dest.place}. Now ${describeWeather(w)}. ${state.ratings[dest.id].reason}.`;
-  el.eta.textContent = Math.max(1, Math.round(route.minutes));
+  if (totalMinutes >= 60) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    el.eta.textContent = `${hours} hr${hours === 1 ? "" : "s"} ${minutes} min`;
+    el.eta.classList.add("eta-number-long");
+    el.etaLabel.textContent = "to arrive";
+  } else {
+    el.eta.textContent = totalMinutes;
+    el.eta.classList.remove("eta-number-long");
+    el.etaLabel.textContent = "minutes to arrive";
+  }
   el.etaDistance.textContent = `${route.km.toFixed(1)} km from ${state.user.name}`;
 
   el.directions.innerHTML = "";
