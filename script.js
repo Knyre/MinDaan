@@ -1079,6 +1079,7 @@ const el = {
   btnRecommended: $("showRecommended"),
   btnAll: $("showAll"),
   btnClose: $("closeTrip"),
+  panelResizer: $("panelResizer"),
 };
 
 // ---------- Helpers ----------
@@ -1674,6 +1675,63 @@ el.search.addEventListener("input", () => {
 el.destinationType.addEventListener("change", () => {
   state.destinationType = el.destinationType.value;
   emit("recommendation:ready");
+});
+
+const MIN_PANEL_WIDTH = 280;
+const MAX_PANEL_WIDTH = 640;
+const PANEL_RESIZER_GAP = 10;
+
+function setPanelWidth(width) {
+  const maxWidth = Math.max(
+    MIN_PANEL_WIDTH,
+    Math.min(
+      MAX_PANEL_WIDTH,
+      window.innerWidth - MIN_PANEL_WIDTH - PANEL_RESIZER_GAP,
+    ),
+  );
+  const clampedWidth = Math.max(MIN_PANEL_WIDTH, Math.min(maxWidth, width));
+  el.panelResizer.parentElement.style.setProperty(
+    "--panel-width",
+    `${clampedWidth}px`,
+  );
+  el.panelResizer.setAttribute("aria-valuemax", maxWidth);
+  el.panelResizer.setAttribute("aria-valuenow", clampedWidth);
+}
+
+el.panelResizer.addEventListener("pointerdown", (event) => {
+  if (window.matchMedia("(max-width: 820px)").matches) return;
+  event.preventDefault();
+  el.panelResizer.setPointerCapture(event.pointerId);
+  el.panelResizer.parentElement.classList.add("is-resizing");
+});
+
+el.panelResizer.addEventListener("pointermove", (event) => {
+  if (!el.panelResizer.hasPointerCapture(event.pointerId)) return;
+  const appLeft = el.panelResizer.parentElement.getBoundingClientRect().left;
+  setPanelWidth(event.clientX - appLeft);
+  if (map) map.invalidateSize({ pan: false, debounceMoveend: true });
+});
+
+function stopPanelResize(event) {
+  if (el.panelResizer.hasPointerCapture(event.pointerId)) {
+    el.panelResizer.releasePointerCapture(event.pointerId);
+  }
+  el.panelResizer.parentElement.classList.remove("is-resizing");
+}
+
+el.panelResizer.addEventListener("pointerup", stopPanelResize);
+el.panelResizer.addEventListener("pointercancel", stopPanelResize);
+el.panelResizer.addEventListener("keydown", (event) => {
+  const currentWidth = parseFloat(
+    getComputedStyle(el.panelResizer.parentElement).getPropertyValue("--panel-width"),
+  );
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    setPanelWidth(currentWidth - 20);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    setPanelWidth(currentWidth + 20);
+  }
 });
 
 // ---------- Start ----------
