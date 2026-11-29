@@ -22,7 +22,8 @@ const REFRESH_MINUTES = 10;
 const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachable
 
 // Coordinates are approximate. Verify them before final submission.
-// type: beach | waterfall | nature | adventure | culture
+// type: beach | waterfall | nature | adventure | culture | mountain | camping
+// tag (optional): small badge on the card, e.g. "Hidden gem"
 const DESTINATIONS = [
   {
     id: "dahilayan",
@@ -127,6 +128,111 @@ const DESTINATIONS = [
     type: "nature",
     lat: 8.37,
     lng: 126.33,
+  },
+
+  // ----- Added: mountains -----
+  {
+    id: "apo",
+    name: "Mount Apo",
+    place: "Davao del Sur / Cotabato",
+    type: "mountain",
+    lat: 6.9875,
+    lng: 125.27,
+  },
+  {
+    id: "kitanglad",
+    name: "Mount Kitanglad",
+    place: "Bukidnon",
+    type: "mountain",
+    lat: 8.133,
+    lng: 124.917,
+  },
+  {
+    id: "kalatungan",
+    name: "Mount Kalatungan",
+    place: "Bukidnon",
+    type: "mountain",
+    lat: 7.95,
+    lng: 124.78,
+  },
+  {
+    id: "matutum",
+    name: "Mount Matutum",
+    place: "Polomolok, South Cotabato",
+    type: "mountain",
+    lat: 6.367,
+    lng: 125.075,
+  },
+  {
+    id: "hamiguitan",
+    name: "Mount Hamiguitan",
+    place: "San Isidro, Davao Oriental",
+    type: "mountain",
+    lat: 6.717,
+    lng: 126.167,
+  },
+  {
+    id: "malindang",
+    name: "Mount Malindang",
+    place: "Misamis Occidental",
+    type: "mountain",
+    lat: 8.22,
+    lng: 123.63,
+  },
+  {
+    id: "hibokhibok",
+    name: "Mount Hibok-Hibok",
+    place: "Mambajao, Camiguin",
+    type: "mountain",
+    lat: 9.2,
+    lng: 124.667,
+  },
+
+  // ----- Added: camping and lakes -----
+  {
+    id: "holon",
+    name: "Lake Holon",
+    place: "T'boli, South Cotabato",
+    type: "camping",
+    lat: 6.083,
+    lng: 124.5,
+  },
+  {
+    id: "mainit",
+    name: "Lake Mainit",
+    place: "Surigao del Norte / Agusan del Norte",
+    type: "camping",
+    tag: "Local favorite",
+    lat: 9.45,
+    lng: 125.52,
+  },
+
+  // ----- Added: lesser-known spots locals enjoy -----
+  {
+    id: "musuan",
+    name: "Mount Musuan (Calayo)",
+    place: "Maramag, Bukidnon",
+    type: "mountain",
+    tag: "Hidden gem",
+    lat: 7.867,
+    lng: 125.067,
+  },
+  {
+    id: "agusanmarsh",
+    name: "Agusan Marsh",
+    place: "Agusan del Sur",
+    type: "nature",
+    tag: "Hidden gem",
+    lat: 8.5,
+    lng: 125.8,
+  },
+  {
+    id: "cloud9",
+    name: "Cloud 9 Boardwalk",
+    place: "General Luna, Siargao",
+    type: "beach",
+    lat: 9.8125,
+    lng: 126.159,
   },
 ];
 
@@ -304,6 +410,27 @@ function rate(dest, w) {
       if (stormy || rainy)
         return { level: "avoid", reason: "Rides and trails are risky in rain" };
       return { level: "good", reason: "Dry conditions for outdoor activities" };
+    case "mountain":
+      if (stormy || heavy)
+        return {
+          level: "avoid",
+          reason: "Lightning, wind or heavy rain on the trail",
+        };
+      if (rainy)
+        return {
+          level: "fair",
+          reason: "Muddy, slippery trail, hire a guide and start early",
+        };
+      return { level: "good", reason: "Clear enough for a hike" };
+    case "camping":
+      if (stormy || heavy)
+        return { level: "avoid", reason: "Unsafe to camp in this weather" };
+      if (rainy)
+        return {
+          level: "fair",
+          reason: "Wet ground, bring a rain fly and dry clothes",
+        };
+      return { level: "good", reason: "Good night for camping" };
     default: // nature
       if (stormy)
         return { level: "avoid", reason: "Storm conditions outdoors" };
@@ -355,7 +482,7 @@ function cardHTML(d, extra = "") {
   const w = state.weather[d.id];
   const r = state.ratings[d.id];
   return `<button class="card ${r.level}" data-id="${d.id}" type="button">
-      <span class="card-name">${d.name}</span>
+      <span class="card-name">${d.name}${d.tag ? ` <span class="tag">${d.tag}</span>` : ""}</span>
       <span class="card-temp">${Math.round(w.temp)}°</span>
       <span class="card-meta">${d.place}${extra}</span>
       <span class="card-meta"><span class="fit ${r.level}">${levelText[r.level]}</span>: ${r.reason}</span>

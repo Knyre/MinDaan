@@ -192,6 +192,17 @@ button { font: inherit; cursor: pointer; }
 .card.avoid { border-left-color: var(--avoid); }
 
 .card-name { font-weight: 600; }
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff4d9;
+  color: #6b4b00;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
 .card-meta { color: var(--muted); font-size: 0.85rem; grid-column: 1; }
 .card-temp {
   grid-column: 2;
