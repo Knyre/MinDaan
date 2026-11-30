@@ -12,7 +12,6 @@
 */
 
 // ---------- Configuration ----------
-const OPENWEATHER_API_KEY = "c41a3cb8150f3779940e1a321fc98022".trim(); // https://openweathermap.org/api
 const DEFAULT_START = {
   lat: 8.3694,
   lng: 124.865,
@@ -31,10 +30,26 @@ const WEATHER_CACHE_KEY = "mindaan-weather-cache";
 // Most famous first: the list shows the first MAX_RECOMMENDED that are not "avoid".
 const MAX_RECOMMENDED = 8;
 const RECOMMENDED_IDS = [
-  "apo", "cloud9", "enchanted", "mariacristina", "dahilayan", "lakesebu",
-  "dahican", "tinuyan", "eagle", "hibokhibok", "kitanglad", "holon",
-  "dakak", "paradiseisland", "mangima", "eden", "tinago", "malasag",
-  "fortpilar", "peoples",
+  "apo",
+  "cloud9",
+  "enchanted",
+  "mariacristina",
+  "dahilayan",
+  "lakesebu",
+  "dahican",
+  "tinuyan",
+  "eagle",
+  "hibokhibok",
+  "kitanglad",
+  "holon",
+  "dakak",
+  "paradiseisland",
+  "mangima",
+  "eden",
+  "tinago",
+  "malasag",
+  "fortpilar",
+  "peoples",
 ];
 
 // Coordinates are approximate. Verify them before final submission.
@@ -1327,7 +1342,11 @@ function pinIcon(level) {
 }
 
 function visibleDestinations() {
-  const words = state.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = state.searchQuery
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
   const rated = DESTINATIONS.filter(
     (d) =>
       state.ratings[d.id] &&
@@ -1347,7 +1366,9 @@ function visibleDestinations() {
 
   // Recommended: a short list of famous places that suit the weather now
   return RECOMMENDED_IDS.map(byId)
-    .filter((d) => d && state.ratings[d.id] && state.ratings[d.id].level !== "avoid")
+    .filter(
+      (d) => d && state.ratings[d.id] && state.ratings[d.id].level !== "avoid",
+    )
     .slice(0, MAX_RECOMMENDED);
 }
 
@@ -1392,8 +1413,8 @@ function renderList() {
   if (!items.length) {
     el.list.innerHTML =
       state.searchQuery || state.destinationType !== "all"
-      ? `<li class="empty">No destinations match these filters.</li>`
-      : `<li class="empty">No destination suits today's weather. Switch to All to see everything.</li>`;
+        ? `<li class="empty">No destinations match these filters.</li>`
+        : `<li class="empty">No destination suits today's weather. Switch to All to see everything.</li>`;
     return;
   }
   const order = { good: 0, fair: 1, avoid: 2 };
@@ -1723,7 +1744,9 @@ el.panelResizer.addEventListener("pointerup", stopPanelResize);
 el.panelResizer.addEventListener("pointercancel", stopPanelResize);
 el.panelResizer.addEventListener("keydown", (event) => {
   const currentWidth = parseFloat(
-    getComputedStyle(el.panelResizer.parentElement).getPropertyValue("--panel-width"),
+    getComputedStyle(el.panelResizer.parentElement).getPropertyValue(
+      "--panel-width",
+    ),
   );
   if (event.key === "ArrowLeft") {
     event.preventDefault();
