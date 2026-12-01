@@ -148,6 +148,74 @@ button {
   color: #6b4b00;
 }
 
+.api-key-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 18px 60px rgb(18 38 43 / 24%);
+}
+
+.api-key-dialog::backdrop {
+  background: rgb(18 38 43 / 62%);
+  backdrop-filter: blur(3px);
+}
+
+.api-key-form {
+  display: grid;
+  gap: 12px;
+}
+
+.api-key-form h2 {
+  font-size: 1.4rem;
+}
+
+.api-key-form p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.api-key-form label {
+  font-weight: 600;
+}
+
+.api-key-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.api-key-form button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sea);
+  color: #fff;
+  font-weight: 600;
+}
+
+.api-key-form button:hover {
+  background: var(--sea-dark);
+}
+
+.api-key-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.api-key-form .api-key-error {
+  color: var(--storm);
+}
+
+.api-key-form a {
+  color: var(--sea-dark);
+  text-align: center;
+}
+
 /* Browse header + toggle */
 .browse-head {
   display: flex;
@@ -344,6 +412,7 @@ button {
 }
 
 .trip[hidden],
+.panel-actions[hidden],
 .browse[hidden] {
   display: none;
 }
@@ -469,6 +538,10 @@ button {
 
 .pin.avoid {
   background: var(--avoid);
+}
+
+.pin.pending {
+  background: var(--muted);
 }
 
 .pin.you {

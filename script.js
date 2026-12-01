@@ -1449,7 +1449,6 @@ const state = {
   filter: "recommended",
   searchQuery: "",
   destinationType: "all",
-  // demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
 };
 
 let map, userMarker, routeControl;
@@ -1459,6 +1458,7 @@ const markers = {};
 const $ = (id) => document.getElementById(id);
 const el = {
   status: $("status"),
+  panelActions: $("panelActions"),
   browse: $("browse"),
   list: $("destinationList"),
   trip: $("trip"),
@@ -1476,6 +1476,11 @@ const el = {
   btnClose: $("closeTrip"),
   btnCenterLocation: $("centerMyLocation"),
   panelResizer: $("panelResizer"),
+  apiKeyDialog: $("apiKeyDialog"),
+  apiKeyForm: $("apiKeyForm"),
+  apiKeyInput: $("apiKeyInput"),
+  apiKeySubmit: $("apiKeySubmit"),
+  apiKeyError: $("apiKeyError"),
 };
 
 // ---------- Helpers ----------
@@ -1489,6 +1494,13 @@ const levelText = {
 function setStatus(text, warn = false) {
   el.status.textContent = text;
   el.status.classList.toggle("warn", warn);
+}
+
+function showApiKeyPrompt(message = "") {
+  el.apiKeyError.textContent = message;
+  el.apiKeyError.hidden = !message;
+  if (!el.apiKeyDialog.open) el.apiKeyDialog.showModal();
+  el.apiKeyInput.focus();
 }
 
 function distanceKm(a, b) {
@@ -1508,8 +1520,7 @@ function describeWeather(w) {
 
 // ---------- Weather ----------
 async function fetchWeatherFor(dest) {
-  if (state.demoMode) return demoWeather(dest);
-  const url = `https://api.openweathermap.org/data/2.5/weather?lat=${dest.lat}&lon=${dest.lng}&units=metric&appid=${OPENWEATHER_API_KEY}`;
+  const url = `https://api.openweathermap.org/data/2.5/weather?lat=${dest.lat}&lon=${dest.lng}&units=metric&appid=${encodeURIComponent(window.OPENWEATHER_API_KEY)}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`OpenWeather error ${res.status}`);
   const data = await res.json();
@@ -1542,18 +1553,6 @@ function writeWeatherCache(cache) {
   }
 }
 
-// Sample weather so the site still works before an API key is added
-function demoWeather(dest) {
-  const options = [
-    { main: "Clear", desc: "clear sky", rain: 0 },
-    { main: "Clouds", desc: "scattered clouds", rain: 0 },
-    { main: "Rain", desc: "light rain", rain: 2 },
-    { main: "Thunderstorm", desc: "thunderstorm", rain: 8 },
-  ];
-  const pick = options[Math.floor(Math.random() * options.length)];
-  return { ...pick, temp: 24 + Math.random() * 9, wind: Math.random() * 8 };
-}
-
 async function loadWeather() {
   setStatus("Checking the weather across Mindanao…");
   const previous = { ...state.weather };
@@ -1564,10 +1563,10 @@ async function loadWeather() {
   // the page does not spend more of the API limit.
   const cells = new Map();
   DESTINATIONS.forEach((d) => {
-    const key = state.demoMode ? d.id : cellKey(d);
+    const key = cellKey(d);
     if (!cells.has(key)) cells.set(key, d);
   });
-  const cache = state.demoMode ? {} : readWeatherCache();
+  const cache = readWeatherCache();
   const maxAge = (REFRESH_MINUTES - 1) * 60 * 1000;
   const keys = [...cells.keys()];
   const cellResults = await Promise.allSettled(
@@ -1579,16 +1578,12 @@ async function loadWeather() {
       return w;
     }),
   );
-  if (!state.demoMode) {
-    Object.keys(cache).forEach((k) => {
-      if (!cells.has(k)) delete cache[k];
-    });
-    writeWeatherCache(cache);
-  }
+  Object.keys(cache).forEach((k) => {
+    if (!cells.has(k)) delete cache[k];
+  });
+  writeWeatherCache(cache);
   const byKey = new Map(keys.map((k, i) => [k, cellResults[i]]));
-  const results = DESTINATIONS.map((d) =>
-    byKey.get(state.demoMode ? d.id : cellKey(d)),
-  );
+  const results = DESTINATIONS.map((d) => byKey.get(cellKey(d)));
 
   let failed = 0;
   let firstError = "";
@@ -1614,6 +1609,8 @@ async function loadWeather() {
       hint =
         "The request was blocked. Check your internet connection or ad blocker.";
     setStatus(`Could not load weather (${firstError}). ${hint}`, true);
+    if (firstError.includes("401"))
+      showApiKeyPrompt("OpenWeather rejected that key. Check it and try again.");
     return;
   }
 
@@ -1758,8 +1755,6 @@ function renderMarkers() {
   const showAllDestinations = map.getZoom() >= ALL_DESTINATIONS_ZOOM;
   DESTINATIONS.filter(
     (d) =>
-      state.ratings[d.id] &&
-      state.weather[d.id] &&
       (state.destinationType === "all" || d.type === state.destinationType) &&
       (showAllDestinations ||
         distanceKm(state.user, d) <= NEARBY_DESTINATION_RADIUS_KM),
@@ -1767,11 +1762,11 @@ function renderMarkers() {
     const w = state.weather[d.id];
     const r = state.ratings[d.id];
     const m = L.marker([d.lat, d.lng], {
-      icon: pinIcon(r.level),
+      icon: pinIcon(r ? r.level : "pending"),
       title: d.name,
     }).addTo(map);
     m.bindPopup(
-      `<strong>${d.name}</strong><br>${describeWeather(w)}<br>${levelText[r.level]}<br>Latitude: ${d.lat.toFixed(5)}<br>Longitude: ${d.lng.toFixed(5)}`,
+      `<strong>${d.name}</strong><br>${w && r ? `${describeWeather(w)}<br>${levelText[r.level]}` : "Weather unavailable"}<br>Latitude: ${d.lat.toFixed(5)}<br>Longitude: ${d.lng.toFixed(5)}`,
     );
     m.on("click", () => emit("destination:select", { id: d.id }));
     markers[d.id] = m;
@@ -1916,12 +1911,7 @@ on("weather:update", ({ failed }) => {
     hour: "2-digit",
     minute: "2-digit",
   });
-  if (state.demoMode) {
-    setStatus(
-      "Demo mode: showing sample weather. Add your OpenWeather API key in script.js for live data.",
-      true,
-    );
-  } else if (failed) {
+  if (failed) {
     setStatus(
       `Updated ${time}. Weather is missing for ${failed} place(s).`,
       true,
@@ -2012,6 +2002,7 @@ function initMap() {
   map.on("zoomend", renderMarkers);
 
   placeUserMarker();
+  renderMarkers();
 }
 
 function placeUserMarker() {
@@ -2151,4 +2142,44 @@ el.panelResizer.addEventListener("keydown", (event) => {
 });
 
 // ---------- Start ----------
-document.addEventListener("DOMContentLoaded", () => emit("pageload"));
+el.apiKeyDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+el.apiKeyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const key = el.apiKeyInput.value.trim();
+  if (!key) {
+    showApiKeyPrompt("Enter an API key to continue.");
+    return;
+  }
+
+  el.apiKeySubmit.disabled = true;
+  el.apiKeyError.hidden = true;
+  window.OPENWEATHER_API_KEY = key;
+  try {
+    await fetchWeatherFor(DESTINATIONS[0]);
+  } catch (error) {
+    window.OPENWEATHER_API_KEY = "";
+    console.error("OpenWeather API key check failed:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    el.apiKeyError.textContent = message.includes("401")
+      ? "OpenWeather rejected that key. Check it and try again."
+      : message.includes("Failed to fetch")
+        ? "Could not reach OpenWeather. Check your connection and try again."
+        : `Could not validate the key (${message}). Check it and try again.`;
+    el.apiKeyError.hidden = false;
+    el.apiKeyInput.focus();
+    el.apiKeySubmit.disabled = false;
+    return;
+  }
+
+  el.apiKeySubmit.disabled = false;
+  el.apiKeyDialog.close();
+  el.browse.hidden = false;
+  el.panelActions.hidden = false;
+  if (map) loadWeather();
+  else emit("pageload");
+});
+
+showApiKeyPrompt();

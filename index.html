@@ -39,8 +39,10 @@
           </h1>
         </header>
 
-        <p id="status" class="status" role="status">Loading weather…</p>
-        <div class="panel-actions">
+        <p id="status" class="status" role="status">
+          Enter an OpenWeather API key to continue.
+        </p>
+        <div id="panelActions" class="panel-actions" hidden>
           <button
             id="centerMyLocation"
             class="link-btn"
@@ -76,7 +78,7 @@
         </section>
 
         <!-- Destination list -->
-        <section id="browse" class="browse">
+        <section id="browse" class="browse" hidden>
           <div class="browse-head">
             <h2>Where to go now</h2>
             <div class="toggle" role="group" aria-label="Destination filter">
@@ -135,9 +137,40 @@
       <main id="map" class="map" aria-label="Map of Mindanao"></main>
     </div>
 
+    <dialog
+      id="apiKeyDialog"
+      class="api-key-dialog"
+      aria-labelledby="apiKeyTitle"
+    >
+      <form id="apiKeyForm" class="api-key-form">
+        <h2 id="apiKeyTitle">OpenWeather API key</h2>
+        <p>Enter your API key to continue to the live weather map.</p>
+        <label for="apiKeyInput">API key</label>
+        <input
+          id="apiKeyInput"
+          name="apiKey"
+          type="password"
+          autocomplete="off"
+          required
+        />
+        <p id="apiKeyError" class="api-key-error" role="alert" hidden></p>
+        <p class="api-key-note">
+          The key is sent to OpenWeather and is not saved by this site. Since
+          requests run in your browser, the key may be visible in developer
+          tools.
+        </p>
+        <button id="apiKeySubmit" type="submit">Continue</button>
+        <a
+          href="https://home.openweathermap.org/api_keys"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Get an OpenWeather API key</a
+        >
+      </form>
+    </dialog>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
-    <script src="config.example.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
