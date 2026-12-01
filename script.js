@@ -19,6 +19,8 @@ const DEFAULT_START = {
 };
 const REFRESH_MINUTES = 10;
 const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachable
+const NEARBY_DESTINATION_RADIUS_KM = 50;
+const ALL_DESTINATIONS_ZOOM = 9;
 
 // Places close together share one weather request (one per ~28 km grid cell).
 // With 100+ places this keeps us under OpenWeather's free limit of 60 calls/minute.
@@ -26,7 +28,7 @@ const WEATHER_CELL_DEG = 0.25;
 const WEATHER_CACHE_KEY = "mindaan-weather-cache";
 
 // "Recommended" shows only a few famous places that suit today's weather.
-// Every other place is still on the map and found by search or the All button.
+// Other places are available on the map when zoomed in, or through search and All.
 // Most famous first: the list shows the first MAX_RECOMMENDED that are not "avoid".
 const MAX_RECOMMENDED = 8;
 const RECOMMENDED_IDS = [
@@ -1752,14 +1754,14 @@ function visibleDestinations() {
 
 function renderMarkers() {
   Object.values(markers).forEach((m) => map.removeLayer(m));
-  // Original: only the places in the list got a pin
-  // visibleDestinations().forEach((d) => {
-  // The map shows every place; the list is what gets shortened
+  const showAllDestinations = map.getZoom() >= ALL_DESTINATIONS_ZOOM;
   DESTINATIONS.filter(
     (d) =>
       state.ratings[d.id] &&
       state.weather[d.id] &&
-      (state.destinationType === "all" || d.type === state.destinationType),
+      (state.destinationType === "all" || d.type === state.destinationType) &&
+      (showAllDestinations ||
+        distanceKm(state.user, d) <= NEARBY_DESTINATION_RADIUS_KM),
   ).forEach((d) => {
     const w = state.weather[d.id];
     const r = state.ratings[d.id];
@@ -1806,7 +1808,7 @@ function renderList() {
     !state.searchQuery.trim() &&
     state.destinationType === "all"
   ) {
-    el.list.innerHTML += `<li class="empty">Top picks for today's weather. Search or tap All to see all ${DESTINATIONS.length} places. Every place is also on the map.</li>`;
+    el.list.innerHTML += `<li class="empty">Top picks for today's weather. Search or tap All to see all ${DESTINATIONS.length} places. Zoom in to see every place on the map.</li>`;
   }
 }
 
@@ -2005,6 +2007,7 @@ function initMap() {
 
   // Event: the user switched map style
   map.on("baselayerchange", (e) => emit("mapstyle:change", { name: e.name }));
+  map.on("zoomend", renderMarkers);
 
   placeUserMarker();
 }
@@ -2028,7 +2031,9 @@ function locateUser() {
         lng: pos.coords.longitude,
         name: "your location",
       };
+      map.setView([state.user.lat, state.user.lng], map.getZoom());
       placeUserMarker();
+      renderMarkers();
     },
     () => {
       /* keep the default start if permission is denied */
