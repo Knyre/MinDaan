@@ -34,12 +34,22 @@
         </header>
 
         <p id="status" class="status" role="status">Loading weather…</p>
+        <div class="panel-actions">
+          <button
+            id="centerMyLocation"
+            class="link-btn"
+            type="button"
+            title="Center map on your current location"
+          >
+            Center My Location
+          </button>
+          <button id="closeTrip" class="link-btn" type="button" hidden>
+            Back to destinations
+          </button>
+        </div>
 
         <!-- Selected destination: route summary, directions, nearby -->
         <section id="trip" class="trip" hidden aria-live="polite">
-          <button id="closeTrip" class="link-btn" type="button">
-            Back to destinations
-          </button>
           <h2 id="tripName"></h2>
           <p class="trip-weather" id="tripWeather"></p>
 

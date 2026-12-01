@@ -1474,6 +1474,7 @@ const el = {
   btnRecommended: $("showRecommended"),
   btnAll: $("showAll"),
   btnClose: $("closeTrip"),
+  btnCenterLocation: $("centerMyLocation"),
   panelResizer: $("panelResizer"),
 };
 
@@ -1839,6 +1840,7 @@ function renderTrip(dest, route) {
 
   el.browse.hidden = true;
   el.trip.hidden = false;
+  el.btnClose.hidden = false;
   el.trip.scrollIntoView({ block: "start" });
 }
 
@@ -2005,21 +2007,6 @@ function initMap() {
 
   L.control.layers(baseLayers, null, { position: "topright" }).addTo(map);
 
-  const myLocationControl = L.control({ position: "topleft" });
-  myLocationControl.onAdd = () => {
-    const button = L.DomUtil.create("button", "map-location-control");
-    button.type = "button";
-    button.textContent = "My location";
-    button.title = "Center map on your location";
-    button.setAttribute("aria-label", "Center map on your location");
-    L.DomEvent.disableClickPropagation(button);
-    L.DomEvent.on(button, "click", () =>
-      map.setView([state.user.lat, state.user.lng], map.getZoom()),
-    );
-    return button;
-  };
-  myLocationControl.addTo(map);
-
   // Event: the user switched map style
   map.on("baselayerchange", (e) => emit("mapstyle:change", { name: e.name }));
   map.on("zoomend", renderMarkers);
@@ -2078,10 +2065,14 @@ function closeTrip() {
   state.selectedId = null;
   el.trip.hidden = true;
   el.browse.hidden = false;
+  el.btnClose.hidden = true;
   map.setView([7.9, 125.1], 7);
 }
 
 el.btnClose.addEventListener("click", closeTrip);
+el.btnCenterLocation.addEventListener("click", () =>
+  map.setView([state.user.lat, state.user.lng], map.getZoom()),
+);
 
 function setFilter(filter) {
   state.filter = filter;

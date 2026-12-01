@@ -298,6 +298,20 @@ button { font: inherit; cursor: pointer; }
 .trip h3 { font-size: 1.05rem; margin-top: 6px; }
 .trip-weather { margin: 0; color: var(--muted); }
 
+.panel-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.panel-actions .link-btn {
+  align-self: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  white-space: normal;
+}
+
 .link-btn {
   align-self: flex-start;
   border: 1px solid var(--sea);
@@ -385,16 +399,6 @@ button { font: inherit; cursor: pointer; }
 .leaflet-control-layers-expanded { padding: 8px 12px; }
 .leaflet-control-layers label { margin: 2px 0; }
 .leaflet-control-layers-separator { margin: 6px -12px; }
-
-.map-location-control {
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--paper);
-  color: var(--sea-dark);
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-}
-.map-location-control:hover { background: var(--mist); }
 
 /* Hide Leaflet Routing Machine's own itinerary box */
 .leaflet-routing-container { display: none; }
