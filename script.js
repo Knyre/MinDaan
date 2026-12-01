@@ -1770,7 +1770,7 @@ function renderMarkers() {
       title: d.name,
     }).addTo(map);
     m.bindPopup(
-      `<strong>${d.name}</strong><br>${describeWeather(w)}<br>${levelText[r.level]}`,
+      `<strong>${d.name}</strong><br>${describeWeather(w)}<br>${levelText[r.level]}<br>Latitude: ${d.lat.toFixed(5)}<br>Longitude: ${d.lng.toFixed(5)}`,
     );
     m.on("click", () => emit("destination:select", { id: d.id }));
     markers[d.id] = m;
@@ -2019,7 +2019,9 @@ function placeUserMarker() {
     title: "Your start",
   })
     .addTo(map)
-    .bindPopup(`Start: ${state.user.name}`);
+    .bindPopup(
+      `Start: ${state.user.name}<br>Latitude: ${state.user.lat.toFixed(5)}<br>Longitude: ${state.user.lng.toFixed(5)}`,
+    );
 }
 
 function locateUser() {
