@@ -1,1 +1,5 @@
-const OPENWEATHER_API_KEY = "YOUR_OPENWEATHER_API_KEY_HERE"; // Replace
+const config = {
+  weatherApiKey: "YOUR_OPENWEATHER_API_KEY",
+};
+
+export default config;
