@@ -1449,6 +1449,8 @@ const state = {
   filter: "recommended",
   searchQuery: "",
   destinationType: "all",
+  weatherStatus: "",
+  weatherStatusWarn: false,
 };
 
 let map, userMarker, routeControl;
@@ -1912,14 +1914,11 @@ on("weather:update", ({ failed }) => {
     hour: "2-digit",
     minute: "2-digit",
   });
-  if (failed) {
-    setStatus(
-      `Updated ${time}. Weather is missing for ${failed} place(s).`,
-      true,
-    );
-  } else {
-    setStatus(`Live weather updated at ${time}.`);
-  }
+  state.weatherStatus = failed
+    ? `Weather as of ${time}. Weather is missing for ${failed} place(s).`
+    : `Weather as of ${time}.`;
+  state.weatherStatusWarn = failed > 0;
+  setStatus(state.weatherStatus, state.weatherStatusWarn);
   emit("recommendation:ready");
 });
 
@@ -2058,6 +2057,8 @@ function closeTrip() {
   el.trip.hidden = true;
   el.browse.hidden = false;
   el.btnClose.hidden = true;
+  if (state.weatherStatus)
+    setStatus(state.weatherStatus, state.weatherStatusWarn);
   map.setView([7.9, 125.1], 7);
 }
 
