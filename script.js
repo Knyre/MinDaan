@@ -1331,6 +1331,104 @@ const DESTINATIONS = [
     lat: 8.1625,
     lng: 126.1985,
   },
+  {
+    id: "venado",
+    name: "Lake Venado",
+    place: "Mount Apo, Kidapawan, Cotabato",
+    type: "camping",
+    tag: "Mountain lake",
+    lat: 6.9667,
+    lng: 125.2833,
+  },
+  {
+    id: "agco",
+    name: "Lake Agco",
+    place: "Mount Apo, Kidapawan, Cotabato",
+    type: "camping",
+    tag: "Mountain lake",
+    lat: 6.9667,
+    lng: 125.25,
+  },
+  {
+    id: "sibulan",
+    name: "Sibulan Trailhead Campsite",
+    place: "Santa Cruz, Davao del Sur",
+    type: "camping",
+    tag: "Mt. Apo base",
+    lat: 6.95,
+    lng: 125.3333,
+  },
+
+  // Bukidnon
+  {
+    id: "duminagat",
+    name: "Lake Duminagat",
+    place: "Mount Kitanglad, Bukidnon",
+    type: "camping",
+    tag: "Cool highlands",
+    lat: 8.1417,
+    lng: 124.9,
+  },
+
+  // Lake Sebu and South Cotabato
+  {
+    id: "seloton",
+    name: "Lake Seloton",
+    place: "Lake Sebu, South Cotabato",
+    type: "camping",
+    tag: "Lakeside",
+    lat: 6.2667,
+    lng: 124.7,
+  },
+  {
+    id: "lahit",
+    name: "Lake Lahit",
+    place: "Lake Sebu, South Cotabato",
+    type: "camping",
+    tag: "Hidden gem",
+    lat: 6.2,
+    lng: 124.7167,
+  },
+  {
+    id: "parker",
+    name: "Mount Parker Campsite",
+    place: "Polomolok, South Cotabato",
+    type: "camping",
+    tag: "Crater lake views",
+    lat: 6.1167,
+    lng: 124.9167,
+  },
+
+  // Zamboanga Peninsula
+  {
+    id: "lakewood",
+    name: "Lake Wood",
+    place: "Midsalip, Zamboanga del Sur",
+    type: "camping",
+    tag: "Local favorite",
+    lat: 7.8833,
+    lng: 123.3333,
+  },
+
+  // Beach camping
+  {
+    id: "dahicancamp",
+    name: "Dahican Surf Camp",
+    place: "Mati, Davao Oriental",
+    type: "camping",
+    tag: "Beach camping",
+    lat: 6.885,
+    lng: 126.305,
+  },
+  {
+    id: "whiteislandcamp",
+    name: "White Island Overnight Camp",
+    place: "Mambajao, Camiguin",
+    type: "camping",
+    tag: "Sandbar camping",
+    lat: 9.2336,
+    lng: 124.6995,
+  },
 ];
 
 // ---------- Event bus ----------
