@@ -1,2 +1,2 @@
-const OPENWEATHER_API_KEY = "Your_OpenWeather_API_Key_Here";
+const OPENWEATHER_API_KEY = "YOUR_OPENWEATHER_API_KEY";
 //b05ff6a4c01fadf6d014381838cf84ab;
