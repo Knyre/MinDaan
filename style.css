@@ -9,11 +9,11 @@
   --sea: #0e5a68;
   --sea-dark: #0a424d;
   --sun: #f2b134;
-  --rain: #5b7fa6;
-  --storm: #b4533f;
-  --good: #1f7a4d;
-  --fair: #9a6b00;
-  --avoid: #b4533f;
+  --rain: #2563eb;
+  --storm: #c62f2f;
+  --good: #16803a;
+  --fair: #d97706;
+  --avoid: #c62f2f;
 
   --font-head: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
@@ -178,12 +178,12 @@ button {
 }
 
 .legend-pin {
-  width: 12px;
-  height: 12px;
-  flex: 0 0 12px;
-  border: 2px solid #fff;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 3px solid #fff;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+  box-shadow: 0 0 0 2px rgb(18 38 43 / 55%), 0 2px 4px rgb(18 38 43 / 24%);
 }
 
 .legend-pin.good {
@@ -579,11 +579,11 @@ button {
 
 /* Map markers */
 .pin {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px rgba(18, 38, 43, 0.55), 0 3px 7px rgba(18, 38, 43, 0.35);
 }
 
 .pin.good {

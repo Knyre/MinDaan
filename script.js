@@ -1714,8 +1714,8 @@ function pinIcon(level) {
   return L.divIcon({
     className: "",
     html: `<div class="pin ${level}"></div>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9],
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
   });
 }
 
@@ -1756,7 +1756,8 @@ function renderMarkers() {
   DESTINATIONS.filter(
     (d) =>
       (state.destinationType === "all" || d.type === state.destinationType) &&
-      (showAllDestinations ||
+      (state.destinationType !== "all" ||
+        showAllDestinations ||
         distanceKm(state.user, d) <= NEARBY_DESTINATION_RADIUS_KM),
   ).forEach((d) => {
     const w = state.weather[d.id];
