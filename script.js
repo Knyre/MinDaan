@@ -1069,7 +1069,7 @@ const state = {
   filter: "recommended",
   searchQuery: "",
   destinationType: "all",
-  demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
+  // demoMode: OPENWEATHER_API_KEY === "YOUR_OPENWEATHER_API_KEY",
 };
 
 let map, userMarker, routeControl;
