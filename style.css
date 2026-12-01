@@ -25,6 +25,17 @@ html, body {
   height: 100%;
   margin: 0;
 }
+.logo-title {
+  margin: 0;
+  line-height: 0;
+}
+
+.logo-img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+}
 
 body {
   font-family: var(--font-body);
