@@ -2005,6 +2005,21 @@ function initMap() {
 
   L.control.layers(baseLayers, null, { position: "topright" }).addTo(map);
 
+  const myLocationControl = L.control({ position: "topleft" });
+  myLocationControl.onAdd = () => {
+    const button = L.DomUtil.create("button", "map-location-control");
+    button.type = "button";
+    button.textContent = "My location";
+    button.title = "Center map on your location";
+    button.setAttribute("aria-label", "Center map on your location");
+    L.DomEvent.disableClickPropagation(button);
+    L.DomEvent.on(button, "click", () =>
+      map.setView([state.user.lat, state.user.lng], map.getZoom()),
+    );
+    return button;
+  };
+  myLocationControl.addTo(map);
+
   // Event: the user switched map style
   map.on("baselayerchange", (e) => emit("mapstyle:change", { name: e.name }));
   map.on("zoomend", renderMarkers);
@@ -2055,7 +2070,7 @@ el.nearby.addEventListener("click", (e) => {
   if (card) emit("destination:select", { id: card.dataset.id });
 });
 
-el.btnClose.addEventListener("click", () => {
+function closeTrip() {
   if (routeControl) {
     map.removeControl(routeControl);
     routeControl = null;
@@ -2064,7 +2079,9 @@ el.btnClose.addEventListener("click", () => {
   el.trip.hidden = true;
   el.browse.hidden = false;
   map.setView([7.9, 125.1], 7);
-});
+}
+
+el.btnClose.addEventListener("click", closeTrip);
 
 function setFilter(filter) {
   state.filter = filter;
