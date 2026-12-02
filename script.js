@@ -19,7 +19,7 @@ const DEFAULT_START = {
 };
 const REFRESH_MINUTES = 10;
 const FALLBACK_SPEED_KMH = 40; // used only if the routing service is unreachable
-const NEARBY_DESTINATION_RADIUS_KM = 50;
+const NEARBY_DESTINATION_RADIUS_KM = 25;
 const ALL_DESTINATIONS_ZOOM = 9;
 
 // Places close together share one weather request (one per ~28 km grid cell).
@@ -1453,7 +1453,7 @@ const state = {
   weatherStatusWarn: false,
 };
 
-let map, userMarker, routeControl;
+let map, userMarker, userRadiusCircle, routeControl;
 const markers = {};
 
 // ---------- DOM ----------
@@ -2006,6 +2006,17 @@ function initMap() {
 }
 
 function placeUserMarker() {
+  if (userRadiusCircle) map.removeLayer(userRadiusCircle);
+  userRadiusCircle = L.circle([state.user.lat, state.user.lng], {
+    radius: NEARBY_DESTINATION_RADIUS_KM * 1000,
+    color: "#0e5a68",
+    weight: 2,
+    dashArray: "6 6",
+    fillColor: "#0e5a68",
+    fillOpacity: 0.08,
+    interactive: false,
+  }).addTo(map);
+
   if (userMarker) map.removeLayer(userMarker);
   userMarker = L.marker([state.user.lat, state.user.lng], {
     icon: pinIcon("you"),
